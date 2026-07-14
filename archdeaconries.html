@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archdeaconries | Diocese of Igbomina West</title>
+    <meta name="description" content="Learn about the archdeaconries in the Diocese of Igbomina West and how they support local parishes and ministries.">
+    <meta name="keywords" content="archdeaconries, Diocese of Igbomina West, parish clusters, Anglican administration">
+    <meta name="author" content="Diocese of Igbomina West">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Archdeaconries | Diocese of Igbomina West">
+    <meta property="og:description" content="Learn about the archdeaconries in the Diocese of Igbomina West and how they support local parishes and ministries.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://example.com/archdeaconries.html">
+    <meta property="og:site_name" content="Diocese of Igbomina West">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://example.com/archdeaconries.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .page-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: var(--spacing-lg) 0;
+            text-align: center;
+        }
+        .archdeaconry-grid {
+            display: grid;
+            gap: var(--spacing-lg);
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1 class="serif">Archdeaconries</h1>
+                <p>Discover the archdeaconries that organize parishes across the Diocese of Igbomina West.</p>
+            </div>
+        </section>
+        <section class="section-padding">
+            <div class="container">
+                <div id="archdeaconries-grid" class="archdeaconry-grid"></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/partials.js"></script>
+    <script type="module">
+        import { loadAllArchdeaconries } from './assets/js/data.js';
+        loadAllArchdeaconries();
+    </script>
+</body>
+</html>

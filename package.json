@@ -1,0 +1,9 @@
+{
+  "name": "diocesan-web",
+  "version": "1.0.0",
+  "description": "Static website for the Diocese of Igbomina West, backed by Firebase (Firestore + Auth).",
+  "private": true,
+  "engines": {
+    "node": ">=14"
+  }
+}

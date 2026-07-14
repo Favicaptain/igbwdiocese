@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sermons & Media | Diocese of Igbomina West</title>
+    <meta name="description" content="Listen to sermons, teachings, and media resources from the Diocese of Igbomina West.">
+    <meta name="keywords" content="sermons, church media, teachings, Diocese of Igbomina West">
+    <meta name="author" content="Diocese of Igbomina West">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Sermons & Media | Diocese of Igbomina West">
+    <meta property="og:description" content="Access sermons and media resources from the Diocese of Igbomina West.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://example.com/sermons.html">
+    <meta property="og:site_name" content="Diocese of Igbomina West">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://example.com/sermons.html">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header-placeholder"></div>
+    <main>
+        <section class="section-padding">
+            <div class="container">
+                <h1 class="serif" style="text-align: center; margin-bottom: var(--spacing-lg);">Sermons & Teachings</h1>
+                <div id="sermons-grid" class="grid"></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/partials.js"></script>
+    <script type="module">
+        import { loadAllSermons } from './assets/js/data.js';
+        loadAllSermons();
+    </script>
+</body>
+</html>

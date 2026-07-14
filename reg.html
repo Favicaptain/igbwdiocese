@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reg</title>
+</head>
+<body>
+    <div class="register-container">
+
+    <h1>Create Account</h1>
+
+    <form id="register-form">
+
+        <label>Full Name</label>
+        <input
+            type="text"
+            id="name"
+            required
+        >
+
+        <label>Email</label>
+        <input
+            type="email"
+            id="email"
+            required
+        >
+
+        <label>Phone Number</label>
+        <input
+            type="tel"
+            id="phone"
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            id="password"
+            required
+        >
+
+        <label>Confirm Password</label>
+        <input
+            type="password"
+            id="confirm-password"
+            required
+        >
+
+        <button type="submit">
+            Register
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+        Already have an account?
+
+        <a href="admin.html">
+
+            Login
+
+        </a>
+    </p>
+
+</div>
+<script type="module" src="assets/js/register.js"></script>
+</body>
+</html>

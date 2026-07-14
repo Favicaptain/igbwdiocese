@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clergy Directory | Diocese of Igbomina West</title>
+    <meta name="description" content="Browse the clergy directory of the Diocese of Igbomina West, including priests, biographies, ordination dates, and parish assignments.">
+    <meta name="keywords" content="clergy directory, priests, Diocese of Igbomina West, clergy profiles">
+    <meta name="author" content="Diocese of Igbomina West">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Clergy Directory | Diocese of Igbomina West">
+    <meta property="og:description" content="Browse the clergy directory of the Diocese of Igbomina West, including priests, biographies, ordination dates, and parish assignments.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://example.com/clergy.html">
+    <meta property="og:site_name" content="Diocese of Igbomina West">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://example.com/clergy.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .page-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: var(--spacing-lg) 0;
+            text-align: center;
+        }
+        .clergy-grid {
+            display: grid;
+            gap: var(--spacing-lg);
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+        .clergy-card img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-sm);
+        }
+        .clergy-placeholder-img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-color);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!--
+        CONTENT NOTE FOR EDITORS:
+        Clergy entries are managed from the Admin Dashboard (Clergy tab) and load here
+        automatically. Please only add real, named clergy with their consent to publish
+        a photo and bio.
+    -->
+    <div id="header-placeholder"></div>
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1 class="serif">Clergy Directory</h1>
+                <p>Find priests serving the Diocese of Igbomina West, with biographies, ordination history, and current parish assignments.</p>
+            </div>
+        </section>
+        <section class="section-padding">
+            <div class="container">
+                <div id="clergy-grid" class="clergy-grid"></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/partials.js"></script>
+    <script type="module">
+        import { loadAllClergy } from './assets/js/data.js';
+        loadAllClergy();
+    </script>
+</body>
+</html>

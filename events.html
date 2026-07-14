@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Events | Diocese of Igbomina West</title>
+    <meta name="description" content="Discover upcoming church events, special programs, and important gatherings hosted by the Diocese of Igbomina West.">
+    <meta name="keywords" content="church events, Diocese of Igbomina West events, programs, gatherings, worship">
+    <meta name="author" content="Diocese of Igbomina West">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Upcoming Events | Diocese of Igbomina West">
+    <meta property="og:description" content="Explore upcoming church events and programs from the Diocese of Igbomina West.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://example.com/events.html">
+    <meta property="og:site_name" content="Diocese of Igbomina West">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://example.com/events.html">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header-placeholder"></div>
+    <main>
+        <section class="section-padding">
+            <div class="container">
+                <h1 class="serif" style="text-align: center; margin-bottom: var(--spacing-lg);">Upcoming Events</h1>
+                <div id="events-grid" class="grid"></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/partials.js"></script>
+    <script type="module">
+        import { loadAllEvents } from './assets/js/data.js';
+        loadAllEvents();
+    </script>
+</body>
+</html>
