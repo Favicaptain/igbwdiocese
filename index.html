@@ -15,75 +15,297 @@
     <meta property="og:site_name" content="Diocese of Igbomina West">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://example.com/index.html">
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <!-- CSS -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
-        .hero {
-            height: 80vh;
-            background: linear-gradient(rgba(26, 42, 68, 0.6), rgba(26, 42, 68, 0.6)), url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&q=80&w=1200') no-repeat center center/cover;
+        /* ===== Hero Slider ===== */
+        .hero-slider {
+            position: relative;
+            height: 85vh;
+            overflow: hidden;
+        }
+        .slides-container {
+            display: flex;
+            transition: transform 0.8s ease-in-out;
+            height: 100%;
+        }
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
             color: var(--white);
+            position: relative;
         }
-        .hero-content h1 { color: var(--white); font-size: 3.5rem; margin-bottom: 1rem; }
-        .hero-content p { font-size: 1.25rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
-        
-        .welcome-section { text-align: center; }
-        .latest-news-preview { background-color: var(--accent-color); }
-        .cta-section { background-color: var(--primary-color); color: var(--white); text-align: center; }
-        .cta-section h2 { color: var(--secondary-color); }
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(26, 42, 68, 0.55);
+        }
+        .slide-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            padding: 0 1rem;
+        }
+        .slide-content h1 {
+            color: var(--white);
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+        .slide-content p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .slider-btn {
+            background: var(--secondary-color);
+            color: var(--primary-color);
+            padding: 0.75rem 2rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .slider-nav {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.8rem;
+            z-index: 2;
+        }
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--white);
+            opacity: 0.5;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .slider-dot.active { opacity: 1; }
+
+        /* ===== Welcome Section ===== */
+        .welcome-bishop {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .bishop-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--secondary-color);
+            flex-shrink: 0;
+        }
+        .welcome-text {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        /* ===== Diocese Identity Cards ===== */
+        .identity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .identity-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        /* ===== Statistics ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+        .stat-item {
+            background: var(--white);
+            padding: 2rem 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Adjust hero slider on mobile */
+        @media (max-width: 768px) {
+            .slide-content h1 { font-size: 2.2rem; }
+            .slide-content p { font-size: 1rem; }
+        }
     </style>
 </head>
 <body>
-
     <div id="header-placeholder"></div>
 
     <main>
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="container hero-content">
-                <h1 class="serif">Faith, Hope, & Love</h1>
-                <p>Serving the community and spreading the light of the Gospel throughout the Diocese of Igbomina West.</p>
-                <div class="hero-btns">
-                    <a href="about.html" class="btn btn-primary">Learn More</a>
-                    <a href="contact.html" class="btn btn-outline" style="border-color: white; color: white;">Visit Us</a>
+        <!-- HERO IMAGE SLIDER -->
+        <section class="hero-slider" aria-label="Hero Image Slider">
+            <div class="slides-container" id="slidesContainer">
+                <!-- Slide 1 -->
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&q=80&w=1200');">
+                    <div class="slide-content">
+                        <img src="logo.png" alt="Diocese of Igbomina West Logo" style="height: 70px; margin-bottom: 1rem;">
+                        <h1 class="serif">Faith, Hope, & Love</h1>
+                        <p>Serving the community and spreading the light of the Gospel throughout the Diocese of Igbomina West.</p>
+                        <a href="about.html" class="slider-btn">Learn More</a>
+                    </div>
+                </div>
+                <!-- Slide 2 -->
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=1200');">
+                    <div class="slide-content">
+                        <img src="logo.png" alt="Diocese of Igbomina West Logo" style="height: 70px; margin-bottom: 1rem;">
+                        <h1 class="serif">Worship with Us</h1>
+                        <p>Experience the beauty of Anglican liturgy and the warmth of Christian fellowship.</p>
+                        <a href="parishes.html" class="slider-btn">Find a Parish</a>
+                    </div>
+                </div>
+                <!-- Slide 3 -->
+                <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&q=80&w=1200');">
+                    <div class="slide-content">
+                        <img src="logo.png" alt="Diocese of Igbomina West Logo" style="height: 70px; margin-bottom: 1rem;">
+                        <h1 class="serif">Serving Together</h1>
+                        <p>Transforming lives through education, outreach, and community reconciliation.</p>
+                        <a href="contact.html" class="slider-btn">Get Involved</a>
+                    </div>
+                </div>
+            </div>
+            <div class="slider-nav" id="sliderDots">
+                <span class="slider-dot active" data-index="0"></span>
+                <span class="slider-dot" data-index="1"></span>
+                <span class="slider-dot" data-index="2"></span>
+            </div>
+        </section>
+
+        <!-- WELCOME FROM THE BISHOP -->
+        <section class="section-padding" style="background: var(--accent-color);">
+            <div class="container">
+                <div class="welcome-bishop">
+                    <img src="bishop.png" alt="Rt. Revd. Dr. Olajide Abimbola Adebayo" class="bishop-img">
+                    <div class="welcome-text">
+                        <h2 class="serif">Welcome from Our Bishop</h2>
+                        <p style="font-style: italic; margin-top: 0.5rem;">“Grace and peace to you from God our Father and the Lord Jesus Christ.”</p>
+                        <p>It is my joy to welcome you to the Diocese of Igbomina West, a family of believers rooted in the Anglican tradition, committed to proclaiming the Gospel, making disciples, and serving our communities. Whether you are exploring faith or seeking a church home, you are welcome here.</p>
+                        <p><strong>— The Rt. Revd. Dr. Olajide Abimbola Adebayo</strong><br><small>Bishop of Igbomina West</small></p>
+                        <a href="about.html" class="btn btn-primary" style="margin-top: 1rem;">About Our Diocese</a>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Welcome Section -->
-        <section class="welcome-section section-padding">
+        <!-- DIOCESE MOTTO, WATCHWORD, MISSION, VISION, CORE VALUES -->
+        <section class="section-padding">
             <div class="container">
-                <h2 class="serif">Welcome to our Diocese</h2>
-                <p style="max-width: 800px; margin: 1rem auto;">We are a vibrant community of faith dedicated to worship, fellowship, and service. Whether you are a lifelong member or just visiting, we welcome you with open arms.</p>
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Who We Are</h2>
+                <div class="identity-grid">
+                    <div class="identity-card">
+                        <h3 class="serif">Motto</h3>
+                        <p class="serif" style="font-size: 1.3rem; color: var(--primary-color);">“…preaching the gospel of Love”</p>
+                        <small>....</small>
+                    </div>
+                    <div class="identity-card">
+                        <h3 class="serif">Watchword</h3>
+                        <p class="serif" style="font-size: 1.3rem; color: var(--primary-color);"><p>“Diocese of Igbomina West”<br>Valuable! Viable!! Vibrant!!!</p></p>
+                    </div>
+                    <div class="identity-card">
+                        <h3 class="serif">Mission</h3>
+                        <p>To proclaim the Good News of the Kingdom, teach, baptize, and nurture new believers.</p>
+                    </div>
+                    <div class="identity-card">
+                        <h3 class="serif">Vision</h3>
+                        <p>We are poised to wholeheartedly fulfil Christ’s mandate in soul winning, caring, social welfare, and creating a sustainable spiritual and economic environment, making every member a candidate of heaven.</p>
+                    </div>
+                    <div class="identity-card">
+                        <h3 class="serif">Core Values</h3>
+                        <ul style="text-align: left; list-style: inside; padding-left: 0;">
+                            <li>Faithfulness to Scripture</li>
+                            <li>Prayer & Worship</li>
+                            <li>Evangelism & Discipleship</li>
+                            <li>Unity in Diversity</li>
+                            <li>Compassionate Service</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Latest News Preview -->
-        <section class="latest-news-preview section-padding">
+        <!-- DIOCESE STATISTICS -->
+        <section class="section-padding" style="background: var(--accent-color);">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Diocese at a Glance</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">1</div>
+                        <div class="stat-label">Cathedral</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">20+</div>
+                        <div class="stat-label">Parishes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">20+</div>
+                        <div class="stat-label">Clergy</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">2</div>
+                        <div class="stat-label">Archdeaconries</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">6</div>
+                        <div class="stat-label">Deaneries</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">2009</div>
+                        <div class="stat-label">Year Founded</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LATEST NEWS PREVIEW -->
+        <section class="latest-news-preview section-padding" style="background-color: var(--accent-color);">
             <div class="container">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--spacing-md);">
                     <h2 class="serif">Latest News</h2>
                     <a href="news.html" style="color: var(--primary-color); font-weight: 600;">View All &rarr;</a>
                 </div>
                 <div id="latest-news-container" class="grid">
-                    <!-- Dynamic Content Injected Here by data.js -->
                     <p>Loading recent news...</p>
                 </div>
             </div>
         </section>
 
-        <!-- CTA Section -->
-        <section class="cta-section section-padding">
+        <!-- CTA SECTION -->
+        <section class="cta-section section-padding" style="background-color: var(--primary-color); color: var(--white); text-align: center;">
             <div class="container">
-                <h2 class="serif">Join Us for Worship</h2>
+                <h2 class="serif" style="color: var(--secondary-color);">Join Us for Worship</h2>
                 <p style="margin-bottom: var(--spacing-md);">Find a parish near you and experience the beauty of our liturgy.</p>
                 <a href="events.html" class="btn btn-primary" style="background-color: var(--secondary-color); color: var(--primary-color);">Upcoming Events</a>
             </div>
@@ -92,11 +314,41 @@
 
     <div id="footer-placeholder"></div>
 
-    <!-- Scripts -->
     <script src="assets/js/partials.js"></script>
     <script type="module">
         import { loadLatestNews } from './assets/js/data.js';
         loadLatestNews();
+    </script>
+
+    <!-- Hero Slider Script -->
+    <script>
+        (function() {
+            const slidesContainer = document.getElementById('slidesContainer');
+            const dots = document.querySelectorAll('.slider-dot');
+            let currentIndex = 0;
+            const totalSlides = dots.length;
+
+            function goToSlide(index) {
+                slidesContainer.style.transform = `translateX(-${index * 100}%)`;
+                dots.forEach(dot => dot.classList.remove('active'));
+                dots[index].classList.add('active');
+                currentIndex = index;
+            }
+
+            // Auto-advance every 5 seconds
+            setInterval(() => {
+                const next = (currentIndex + 1) % totalSlides;
+                goToSlide(next);
+            }, 5000);
+
+            // Dot click navigation
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const index = parseInt(dot.getAttribute('data-index'));
+                    goToSlide(index);
+                });
+            });
+        })();
     </script>
 </body>
 </html>

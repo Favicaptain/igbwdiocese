@@ -3,345 +3,202 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ============================================================
-    // Helper Functions
-    // ============================================================
-
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function currentUser() {
-      return signedIn()
-        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data
-        : null;
-    }
-
-    function isActive() {
-      return signedIn()
-        && currentUser() != null
-        && currentUser().active == true;
-    }
+    // ---------- Helpers ----------
 
     function isSuperAdmin() {
-      return isActive()
-        && currentUser().role == "super_admin";
+      return request.auth != null && request.auth.token.superAdmin == true;
     }
 
-    function permissions() {
-      return currentUser() != null &&
-             currentUser().permissions != null
-             ? currentUser().permissions
-             : {};
+    // The one bootstrapped account (see functions/setSuperAdmin.js) that can
+    // manage other admins always has full access to every content section too.
+    function hasFullAccess() {
+      return isSuperAdmin() && request.auth.token.canManageAdmins == true;
     }
 
+    // A Content Admin can only write to the specific sections they were
+    // granted when added — see the "permissions" array custom claim, set
+    // by netlify/functions/manage-admin.js at invite time.
     function hasPermission(section) {
-      return isSuperAdmin() ||
-             (
-               isActive() &&
-               section in permissions() &&
-               permissions()[section] == true
-             );
-    }
-
-    // ============================================================
-    // Validation Helpers
-    // ============================================================
-
-    function str(v, maxLen) {
-      return v is string &&
-             v.size() > 0 &&
-             v.size() <= maxLen;
-    }
-
-    function optStr(field, maxLen) {
-      return !(field in request.resource.data)
-        || request.resource.data[field] == null
-        || (
-            request.resource.data[field] is string &&
-            request.resource.data[field].size() <= maxLen
-        );
-    }
-
-    function withinImageLimit() {
-      return optStr("imageBase64", 900000);
-    }
-
-    function isHttpUrl(v) {
-      return v is string &&
-             v.matches("https?://.+");
-    }
-
-    // ============================================================
-    // Users
-    // ============================================================
-
-    match /users/{userId} {
-
-      // Super Admin can read every user.
-      // Users can read only themselves.
-      allow read: if isSuperAdmin()
-                  || (signedIn() && request.auth.uid == userId);
-
-      // User creates own profile once.
-      allow create: if signedIn()
-                    && request.auth.uid == userId
-                    && request.resource.data.role == "visitor"
-                    && request.resource.data.active == true;
-
-      // Super Admin can edit anyone.
-      allow update: if isSuperAdmin()
-
-      ||
-
-      (
-        signedIn()
-        && request.auth.uid == userId
-
-        // User cannot change these fields
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.permissions == resource.data.permissions
-        && request.resource.data.active == resource.data.active
+      return isSuperAdmin() && (
+        hasFullAccess() ||
+        (('permissions' in request.auth.token) && section in request.auth.token.permissions)
       );
-
-      allow delete: if false;
     }
 
-    // ============================================================
-    // News
-    // ============================================================
+    // Non-empty string under a max length, to stop absurd/abusive payloads
+    function str(v, maxLen) {
+      return v is string && v.size() > 0 && v.size() <= maxLen;
+    }
+
+    // Optional string field: fine if absent, must still respect maxLen if present
+    function optStr(field, maxLen) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] == null ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    // Keeps base64 images comfortably under Firestore's ~1MiB document cap
+    function withinImageLimit() {
+      return optStr('imageBase64', 900000);
+    }
+
+    // Only allow http(s) links for anything the public will click on
+    function isHttpUrl(v) {
+      return v is string && v.matches('https?://.+');
+    }
+
+    // ---------- Content collections ----------
 
     match /news/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("news")
-                    && str(request.resource.data.title,200)
-                    && str(request.resource.data.summary,2000)
+      allow create: if hasPermission('news')
+                    && str(request.resource.data.title, 200)
+                    && str(request.resource.data.summary, 2000)
                     && withinImageLimit();
-
-      allow update: if hasPermission("news")
-                    && optStr("title",200)
-                    && optStr("summary",2000)
+      allow update: if hasPermission('news')
+                    && optStr('title', 200)
+                    && optStr('summary', 2000)
                     && withinImageLimit();
-
-      allow delete: if hasPermission("news");
+      allow delete: if hasPermission('news');
     }
-
-    // ============================================================
 
     match /events/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("events")
-                    && str(request.resource.data.title,200)
-                    && str(request.resource.data.location,300)
-                    && optStr("description",2000);
-
-      allow update: if hasPermission("events")
-                    && optStr("title",200)
-                    && optStr("location",300)
-                    && optStr("description",2000);
-
-      allow delete: if hasPermission("events");
+      allow create: if hasPermission('events')
+                    && str(request.resource.data.title, 200)
+                    && str(request.resource.data.location, 300)
+                    && optStr('description', 2000);
+      allow update: if hasPermission('events')
+                    && optStr('title', 200)
+                    && optStr('location', 300)
+                    && optStr('description', 2000);
+      allow delete: if hasPermission('events');
     }
-
-    // ============================================================
 
     match /sermons/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("sermons")
-                    && str(request.resource.data.title,200)
-                    && str(request.resource.data.preacher,200)
+      allow create: if hasPermission('sermons')
+                    && str(request.resource.data.title, 200)
+                    && str(request.resource.data.preacher, 200)
                     && isHttpUrl(request.resource.data.linkUrl);
-
-      allow update: if hasPermission("sermons")
-                    && optStr("title",200)
-                    && optStr("preacher",200)
-                    && (
-                        !("linkUrl" in request.resource.data)
-                        || isHttpUrl(request.resource.data.linkUrl)
-                    );
-
-      allow delete: if hasPermission("sermons");
+      allow update: if hasPermission('sermons')
+                    && optStr('title', 200)
+                    && optStr('preacher', 200)
+                    && (!('linkUrl' in request.resource.data) || isHttpUrl(request.resource.data.linkUrl));
+      allow delete: if hasPermission('sermons');
     }
-
-    // ============================================================
 
     match /gallery/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("gallery")
-                    && withinImageLimit();
-
-      allow update: if hasPermission("gallery")
-                    && withinImageLimit();
-
-      allow delete: if hasPermission("gallery");
+      allow create: if hasPermission('gallery') && withinImageLimit();
+      allow update: if hasPermission('gallery') && withinImageLimit();
+      allow delete: if hasPermission('gallery');
     }
-
-    // ============================================================
 
     match /parishes/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("parishes")
-                    && str(request.resource.data.name,200)
+      allow create: if hasPermission('parishes')
+                    && str(request.resource.data.name, 200)
                     && withinImageLimit();
-
-      allow update: if hasPermission("parishes")
-                    && optStr("name",200)
+      allow update: if hasPermission('parishes')
+                    && optStr('name', 200)
                     && withinImageLimit();
-
-      allow delete: if hasPermission("parishes");
+      allow delete: if hasPermission('parishes');
     }
 
-    // ============================================================
+    // Legacy collection name kept for backwards compatibility with any
+    // existing data; the active admin dashboard now uses "clergy" below.
+    match /priests/{id} {
+      allow read: if true;
+      allow write: if hasFullAccess();
+    }
 
     match /clergy/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("clergy")
-                    && str(request.resource.data.name,200)
+      allow create: if hasPermission('clergy')
+                    && str(request.resource.data.name, 200)
                     && withinImageLimit();
-
-      allow update: if hasPermission("clergy")
-                    && optStr("name",200)
+      allow update: if hasPermission('clergy')
+                    && optStr('name', 200)
                     && withinImageLimit();
-
-      allow delete: if hasPermission("clergy");
+      allow delete: if hasPermission('clergy');
     }
-
-    // ============================================================
 
     match /leadership/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("leadership")
-                    && str(request.resource.data.name,200)
-                    && str(request.resource.data.role,100)
+      allow create: if hasPermission('leadership')
+                    && str(request.resource.data.name, 200)
+                    && str(request.resource.data.role, 100)
                     && withinImageLimit();
-
-      allow update: if hasPermission("leadership")
-                    && optStr("name",200)
-                    && optStr("role",100)
+      allow update: if hasPermission('leadership')
+                    && optStr('name', 200)
+                    && optStr('role', 100)
                     && withinImageLimit();
-
-      allow delete: if hasPermission("leadership");
+      allow delete: if hasPermission('leadership');
     }
-
-    // ============================================================
 
     match /archdeaconries/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("archdeaconries")
-                    && str(request.resource.data.name,200);
-
-      allow update: if hasPermission("archdeaconries")
-                    && optStr("name",200);
-
-      allow delete: if hasPermission("archdeaconries");
+      allow create: if hasPermission('archdeaconries') && str(request.resource.data.name, 200);
+      allow update: if hasPermission('archdeaconries') && optStr('name', 200);
+      allow delete: if hasPermission('archdeaconries');
     }
-
-    // ============================================================
 
     match /ministries/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("ministries")
-                    && str(request.resource.data.name,200)
-                    && str(request.resource.data.description,2000);
-
-      allow update: if hasPermission("ministries")
-                    && optStr("name",200)
-                    && optStr("description",2000);
-
-      allow delete: if hasPermission("ministries");
+      allow create: if hasPermission('ministries')
+                    && str(request.resource.data.name, 200)
+                    && str(request.resource.data.description, 2000);
+      allow update: if hasPermission('ministries')
+                    && optStr('name', 200)
+                    && optStr('description', 2000);
+      allow delete: if hasPermission('ministries');
     }
-
-    // ============================================================
 
     match /institutions/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("institutions")
-                    && str(request.resource.data.name,200);
-
-      allow update: if hasPermission("institutions")
-                    && optStr("name",200);
-
-      allow delete: if hasPermission("institutions");
+      allow create: if hasPermission('institutions') && str(request.resource.data.name, 200);
+      allow update: if hasPermission('institutions') && optStr('name', 200);
+      allow delete: if hasPermission('institutions');
     }
-
-    // ============================================================
 
     match /knowledge/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("knowledge")
-                    && str(request.resource.data.question,300)
-                    && str(request.resource.data.answer,3000);
-
-      allow update: if hasPermission("knowledge")
-                    && optStr("question",300)
-                    && optStr("answer",3000);
-
-      allow delete: if hasPermission("knowledge");
+      allow create: if hasPermission('knowledge')
+                    && str(request.resource.data.question, 300)
+                    && str(request.resource.data.answer, 3000);
+      allow update: if hasPermission('knowledge')
+                    && optStr('question', 300)
+                    && optStr('answer', 3000);
+      allow delete: if hasPermission('knowledge');
     }
-
-    // ============================================================
 
     match /documents/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("documents")
-                    && str(request.resource.data.title,200)
+      allow create: if hasPermission('documents')
+                    && str(request.resource.data.title, 200)
                     && isHttpUrl(request.resource.data.fileUrl);
-
-      allow update: if hasPermission("documents")
-                    && optStr("title",200)
-                    && (
-                        !("fileUrl" in request.resource.data)
-                        || isHttpUrl(request.resource.data.fileUrl)
-                    );
-
-      allow delete: if hasPermission("documents");
+      allow update: if hasPermission('documents')
+                    && optStr('title', 200)
+                    && (!('fileUrl' in request.resource.data) || isHttpUrl(request.resource.data.fileUrl));
+      allow delete: if hasPermission('documents');
     }
-
-    // ============================================================
 
     match /downloads/{id} {
-
       allow read: if true;
-
-      allow create: if hasPermission("downloads")
-                    && str(request.resource.data.title,200)
+      allow create: if hasPermission('downloads')
+                    && str(request.resource.data.title, 200)
                     && isHttpUrl(request.resource.data.fileUrl);
-
-      allow update: if hasPermission("downloads")
-                    && (
-                        !("fileUrl" in request.resource.data)
-                        || isHttpUrl(request.resource.data.fileUrl)
-                    );
-
-      allow delete: if hasPermission("downloads");
+      allow update: if hasPermission('downloads')
+                    && optStr('title', 200)
+                    && (!('fileUrl' in request.resource.data) || isHttpUrl(request.resource.data.fileUrl));
+      allow delete: if hasPermission('downloads');
     }
 
-    // ============================================================
-
+    // ---------- Default deny ----------
+    // Anything not explicitly matched above is denied by default in Firestore
+    // rules anyway, but this makes that intent explicit and self-documenting.
     match /{document=**} {
       allow read, write: if false;
     }

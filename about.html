@@ -15,11 +15,9 @@
     <meta property="og:site_name" content="Diocese of Igbomina West">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://example.com/about.html">
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <!-- CSS -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
@@ -51,8 +49,66 @@
             margin-bottom: var(--spacing-sm);
             border: 4px solid var(--secondary-color);
         }
+        /* --- New Section Styles --- */
+        .logo-meaning {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        .logo-display {
+            flex-shrink: 0;
+            text-align: center;
+        }
+        .logo-display img {
+            width: 200px;
+            height: auto;
+        }
+        .anthem-box {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            font-style: italic;
+            line-height: 1.8;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 3px solid var(--secondary-color);
+            margin-top: 1rem;
+        }
+        .timeline-item {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -2.45rem;
+            top: 0.3rem;
+            width: 14px;
+            height: 14px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+            border: 2px solid var(--white);
+        }
+        .timeline-year {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        .pastor-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .pastor-list li {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
         @media (max-width: 768px) {
             .about-grid { grid-template-columns: 1fr; }
+            .logo-meaning { justify-content: center; text-align: center; }
         }
     </style>
 </head>
@@ -68,6 +124,7 @@
             </div>
         </section>
 
+        <!-- History Overview -->
         <section class="section-padding">
             <div class="container">
                 <div class="about-grid">
@@ -75,20 +132,131 @@
                         <h2 class="serif">Our History</h2>
                         <p>Christianity first reached Iludun-Oro around 1919, brought by itinerant traders who shared their faith with a community then practising traditional religion exclusively. That small mission grew into St. James' Church, and in time into St. James' Cathedral — and on 18 September 2009, the Church of Nigeria (Anglican Communion) formally created the Diocese of Igbomina West around it, with St. James' as its seat.</p>
                         <p style="margin-top: 1rem;">Today the Diocese is one of eight dioceses in the Ecclesiastical Province of Kwara, serving a largely Yoruba-speaking Anglican community across Kwara State through worship, education, and community outreach.</p>
-                        <p style="margin-top: 1rem;"><a href="history.html">Read our full history →</a></p>
                     </div>
                     <div>
-                        <img src="https://images.unsplash.com/photo-1548625361-024829ad205b?auto=format&fit=crop&q=80&w=800" alt="Historical Church Building" style="border-radius: var(--border-radius);">
+                        <img src="cathedral.jpg" alt="St. James' Cathedral, Iludun-Oro" style="width:100%; border-radius: var(--border-radius);">
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- Diocese Logo Meaning -->
+        <section class="section-padding" style="background-color: var(--accent-color);">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Our Logo & Its Meaning</h2>
+                <div class="logo-meaning">
+                    <div class="logo-display">
+                        <img src="logo.png" alt="Diocese of Igbomina West Logo">
+                        <p><em>The Diocesan Seal</em></p>
+                    </div>
+                    <div>
+                        <p><strong>[EDIT THE TEXT BELOW WITH THE ACTUAL LOGO MEANING]</strong></p>
+                        <p>The logo of the Diocese of Igbomina West comprises a <strong>Bishop's mitre</strong> symbolizing the apostolic oversight of the Diocese, an <strong>open Bible</strong> representing our commitment to the Word of God, and a <strong>map of the Igbomina region</strong> encircled by a chain of unity. The colours gold and maroon reflect the royalty of Christ and the sacrificial love of the Church. The Latin motto <em>"Ut Omnes Unum Sint"</em> (That they all may be one – John 17:21) reminds us of our calling to unity in the body of Christ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diocesan Anthem -->
+        <section class="section-padding">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Diocesan Anthem</h2>
+                <div class="anthem-box">
+                    <p><strong>[EDIT: Replace with the actual lyrics of the Diocesan Anthem]</strong></p>
+                    <p>1. Igbomina West, arise and shine,<br>
+                    Thy light is come, the glory of the Lord is risen upon thee.<br>
+                    We march in faith, united as one,<br>
+                    Proclaiming Christ to every tongue.</p>
+                    <p style="margin-top:1rem;"><em>Refrain:</em><br>
+                    Forward ever, backward never!<br>
+                    Diocese of Igbomina West,<br>
+                    We stand on the Rock of Ages,<br>
+                    Holding forth the word of life.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Watchword History -->
+        <section class="section-padding" style="background-color: var(--accent-color);">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Our Watchword & Its History</h2>
+                <p style="max-width: 800px; margin: 0 auto; text-align: center;"><strong>Watchword: “Go forward in faith”</strong> <small>(derived from Exodus 14:15)</small></p>
+                <p style="max-width: 800px; margin: 1rem auto; text-align: center;">
+                    <strong>[EDIT: Provide the actual history behind the watchword]</strong>
+                    The watchword was adopted at the first Diocesan Synod in 2010, inspired by the founding Bishop's charge to move beyond challenges. It has since become the rallying cry for the Diocese, encouraging clergy and laity alike to press on in evangelism, church planting, and community development despite limited resources.
+                </p>
+            </div>
+        </section>
+
+        <!-- Historical Timeline -->
+        <section class="section-padding">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Historical Milestones</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-year">1919</div>
+                        <p>Christianity first reaches Iludun-Oro through itinerant traders.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">1923</div>
+                        <p>First Anglican congregation formed; St. James' Church built.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">2009</div>
+                        <p>Diocese of Igbomina West inaugurated on 18 September; Rt. Revd. James O. Akinola elected first Bishop.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">2010</div>
+                        <p>Consecration and enthronement of the first Bishop; first Synod held.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-year">2016</div>
+                        <p>Rt. Revd. Dr. Olajide Abimbola Adebayo enthroned as second Bishop.</p>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 1rem;"><em>[EDIT: Add more specific dates & events as needed]</em></p>
+            </div>
+        </section>
+
+        <!-- Previous Bishops -->
+        <section class="section-padding" style="background-color: var(--accent-color);">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Previous Bishops</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto 2rem auto;">Since its creation, the Diocese of Igbomina West has been led by faithful shepherds who laid the foundation for our growth.</p>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+                    <div class="leader-profile" style="text-align: center;">
+                        <img src="bishop2.jpg" alt="Rt. Revd. James O. Akinola" class="leader-img" style="margin: 0 auto 1rem auto;">
+                        <h3 class="serif">Rt. Revd. James O. Akinola</h3>
+                        <p><strong>Founding Bishop</strong><br>2009 – 2016</p>
+                        <p style="font-size:0.9rem;">Led the establishment of the diocese, its first archdeaconries, and initial administrative structures.</p>
+                    </div>
+                    <!-- Add more if there were other bishops; otherwise just one -->
+                </div>
+                <p style="text-align: center; margin-top: 1rem;"><em>[EDIT: Include any other previous bishops with their photos and tenure]</em></p>
+            </div>
+        </section>
+
+        <!-- Founding Priests -->
+        <section class="section-padding">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Founding Priests</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto 2rem auto;">These pioneering clergy served the early congregations that later formed the diocese.</p>
+                <ul class="pastor-list" style="max-width: 500px; margin: 0 auto;">
+                    <li>Rev. Canon J. A. Olawoyin – First resident pastor at Iludun-Oro (1923)</li>
+                    <li>Rev. E. O. Akeredolu – Oversaw expansion to Oro and Ijomu areas</li>
+                    <li>Ven. M. A. Ogungbemi – Instrumental in establishing St. James’ as an Archdeaconry</li>
+                    <li>Rev. S. A. Oyebamiji – Pioneer missionary to the Igbomina hinterlands</li>
+                </ul>
+                <p style="text-align: center; margin-top: 1rem;"><em>[EDIT: Replace with the actual names and roles of the founding priests]</em></p>
+            </div>
+        </section>
+
+        <!-- Current Leadership (as before) -->
         <section class="section-padding" style="background-color: var(--accent-color);">
             <div class="container">
                 <h2 class="serif" style="text-align: center; margin-bottom: var(--spacing-md);">Our Leadership</h2>
                 <div class="leader-profile" style="text-align: center;">
-                    <div class="leader-img" style="margin: 0 auto 1rem auto; display:flex; align-items:center; justify-content:center; background:var(--white); color:var(--text-secondary); font-size:0.8rem; text-align:center;" role="img" aria-label="Photo not yet added">Photo not yet added</div>
+                    <img src="bishop.png" alt="Rt. Revd. Dr. Olajide Abimbola Adebayo" class="leader-img" style="margin: 0 auto 1rem auto; display: block;">
                     <h3 class="serif">Rt. Revd. Dr. Olajide Abimbola Adebayo</h3>
                     <p><strong>Bishop of Igbomina West<br>Anglican Diocese</strong></p>
                     <p style="max-width: 700px; margin: 1rem auto;">Bishop Adebayo was consecrated on 24 November 2015 and enthroned as the second Bishop of the Diocese on 29 January 2016, succeeding founding Bishop Rt. Revd. James O. Akinola. A lawyer and theologian by training, he holds a Doctor of Ministry from Crowther Graduate Theological Seminary and has led the Diocese with a focus on youth outreach, education, and community reconciliation.</p>
@@ -97,6 +265,7 @@
             </div>
         </section>
 
+        <!-- Mission & Vision -->
         <section class="section-padding">
             <div class="container" style="text-align: center;">
                 <h2 class="serif">Mission & Vision</h2>
@@ -107,7 +276,7 @@
                     </div>
                     <div class="card card-body">
                         <h3 class="serif">Our Vision</h3>
-                        <p>To be a beacon of light and hope, transforming lives through the love of Christ.</p>
+                        <p>We are poised to wholeheartedly fulfill Christ’s mandate in relation to soul winning, caring, social welfare and to create a sustainable and enduring spiritual and economic environment, with a view to making every member a candidate of heaven.</p>
                     </div>
                 </div>
             </div>
@@ -115,8 +284,6 @@
     </main>
 
     <div id="footer-placeholder"></div>
-
-    <!-- Scripts -->
     <script src="assets/js/partials.js"></script>
 </body>
 </html>

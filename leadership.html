@@ -50,17 +50,11 @@
             flex-wrap: wrap;
             margin-bottom: 1rem;
         }
-        .bishop-photo-placeholder {
+        .bishop-photo {
             width: 160px;
             height: 160px;
             border-radius: 50%;
-            background: var(--accent-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-secondary);
-            text-align: center;
-            font-size: 0.8rem;
+            object-fit: cover;
             flex-shrink: 0;
             border: 4px solid var(--secondary-color);
         }
@@ -89,17 +83,12 @@
         <section class="section-padding">
             <div class="container section-summary">
 
-                <!--
-                    IMAGE NOTE FOR EDITOR: replace each .bishop-photo-placeholder
-                    div below with a real <img src="..." alt="..."> of the
-                    respective Bishop once a photo is available.
-                -->
-
                 <h2 class="serif" style="margin-bottom:1.5rem;">Our Bishops</h2>
 
                 <article class="bishop-profile">
                     <div class="bishop-profile-header">
-                        <div class="bishop-photo-placeholder" role="img" aria-label="Photo not yet added">Photo not yet added</div>
+                        <!-- Bishop photo replaced with actual image -->
+                        <img src="bishop.png" alt="Rt. Revd. Dr. Olajide Abimbola Adebayo" class="bishop-photo">
                         <div>
                             <h3 class="serif" style="margin-bottom:0.2rem;">Rt. Revd. Dr. Olajide Abimbola Adebayo</h3>
                             <p style="margin:0;"><em>Second and current Bishop of the Diocese of Igbomina West</em></p>
@@ -114,10 +103,11 @@
 
                 <article class="bishop-profile">
                     <div class="bishop-profile-header">
-                        <div class="bishop-photo-placeholder" role="img" aria-label="Photo not yet added">Photo not yet added</div>
+                        <!-- Bishop photo replaced with actual image -->
+                        <img src="bishop2.jpg" alt="Rt. Revd. James O. Akinola" class="bishop-photo">
                         <div>
                             <h3 class="serif" style="margin-bottom:0.2rem;">Rt. Revd. James O. Akinola</h3>
-                            <p style="margin:0;"><em>Founding Bishop of the Diocese of Igbomina West</em></p>
+                            <p style="margin:0;"><em>Pioneer Bishop of the Diocese of Igbomina West</em></p>
                             <span class="bishop-tenure-tag">2009 – 2016</span>
                         </div>
                     </div>
