@@ -29,8 +29,45 @@
         }
         .archdeaconry-grid {
             display: grid;
-            gap: var(--spacing-lg);
+            gap: 1.75rem;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+        .unit-card {
+            background: #fafbfc;          /* very light grey instead of pure white */
+            border: 1px solid #eaedf2;    /* subtle border instead of heavy shadow */
+            border-radius: 14px;
+            padding: 1.75rem 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .unit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+        .unit-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: #1a2a44;               /* darker but not black */
+            margin: 0 0 0.6rem 0;
+            line-height: 1.3;
+        }
+        .unit-card p {
+            margin: 0.5rem 0;
+            line-height: 1.6;
+            color: #4a5568;               /* softer text color */
+            font-size: 0.95rem;
+        }
+        .unit-card .leader {
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .unit-card .parishes {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: #5a6577;
         }
     </style>
 </head>
@@ -39,8 +76,8 @@
     <main>
         <section class="page-header">
             <div class="container">
-                <h1 class="serif">Archdeaconries</h1>
-                <p>Discover the archdeaconries that organize parishes across the Diocese of Igbomina West.</p>
+                <h1 class="serif">Archdeaconries & Deaneries</h1>
+                <p>Discover the archdeaconries and deaneries that organize parishes across the Diocese of Igbomina West.</p>
             </div>
         </section>
         <section class="section-padding">
@@ -51,9 +88,96 @@
     </main>
     <div id="footer-placeholder"></div>
     <script src="assets/js/partials.js"></script>
-    <script type="module">
-        import { loadAllArchdeaconries } from './assets/js/data.js';
-        loadAllArchdeaconries();
+    <script>
+        (function() {
+            const units = [
+                {
+                    name: "Bishop's Court",
+                    bishop: "Rt. Rev. Dr. Timothy Olajide Adebayo",
+                    description: "The Bishop's chapel and administrative centre of the diocese.",
+                    parishes: "Archbishop Ephraim Ademowo Chapel of Divine Fruitfulness, Bishop's Court, Oke-Osin, Iludun-Oro"
+                },
+                {
+                    name: "Cathedral",
+                    coordinator: "Ven. Ola-Vincent Akinduntire",
+                    description: "The mother church of the diocese and its surrounding works.",
+                    parishes: "Cathedral Church, St. James' Youth Chapel"
+                },
+                {
+                    name: "Agbamu Archdeaconry",
+                    archdeacon: "Ven. Oludare Omotayo Eegundina",
+                    description: "Covers the Agbamu area and surrounding parishes.",
+                    parishes: "St. Paul's Agbamu, Christ Church Were, New Covenant Isale Agbamu, Anglican Church of Pentecost Ago Ishola, Anglican Chapel Araro/Eyeba"
+                },
+                {
+                    name: "Oke-Ola Archdeaconry",
+                    archdeacon: "Rev. Canon David Tunde Olorundare (Administrator)",
+                    description: "Serves the Oke-Ola region of Oro with a vibrant cluster of churches.",
+                    parishes: "Holy Trinity Oke-Ola Oro, Messiah Church Irebode, Church of Advent Oke-Ola, Christ the Redeemer Oke-Ola, Church of Epiphany Oke-Ola, Anglican Church of Good News Ago Iyanu, ANCOPEN Muskow Oro"
+                },
+                {
+                    name: "Sanmora Archdeaconry",
+                    archdeacon: "Ven. Michael Olaniyi Oladipo",
+                    description: "Encompasses the Sanmora area, including both English and Hausa congregations.",
+                    parishes: "St. Barnabas Sanmora, Our Saviour's Agbeoola, Church of Transfiguration Ilala/Eggi, Anglican Church Buari/Araromi-Ipo"
+                },
+                {
+                    name: "Igbonla Deanery",
+                    coordinator: "Rev. Samuel Ajiboye Adeyemi (Acting)",
+                    description: "Serving the Igbonla area.",
+                    parishes: "St. John's Igbonla, St. Peter's Egudu-Oja, Anglican Church Olate"
+                },
+                {
+                    name: "Iludun-Oro Deanery",
+                    coordinator: "Ven. Raphael Oladimeji Ajibola",
+                    description: "Covers Iludun-Oro town and its environs.",
+                    parishes: "Church of the Ascension Oke-Osin, Church of Resurrection Oke-Omore Iludun-Eju"
+                },
+                {
+                    name: "Ipee Deanery",
+                    coordinator: "Rev. Canon Samson Ayorinde Adesina",
+                    description: "Serves the Ipee community.",
+                    parishes: "St. Stephen's Ipee, Anglican Model Parish Ipee, Anglican Church Ago Baba Osi"
+                },
+                {
+                    name: "Igosun Deanery",
+                    coordinator: "Rev. Canon Joshua Seun Oluwadare",
+                    description: "Covers Igosun and neighbouring villages.",
+                    parishes: "St. Michael's Igosun, Calvary Church Obada/Amberi/Eleyoka, House of Prayer for All Nations Igosun"
+                }
+            ];
+
+            function escapeHTML(str) {
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+            }
+
+            function createCard(unit) {
+                const card = document.createElement('div');
+                card.className = 'unit-card';
+
+                let leaderLine = '';
+                if (unit.bishop) {
+                    leaderLine = `<strong>Bishop:</strong> ${escapeHTML(unit.bishop)}`;
+                } else if (unit.archdeacon) {
+                    leaderLine = `<strong>Archdeacon:</strong> ${escapeHTML(unit.archdeacon)}`;
+                } else if (unit.coordinator) {
+                    leaderLine = `<strong>Coordinator:</strong> ${escapeHTML(unit.coordinator)}`;
+                }
+
+                card.innerHTML = `
+                    <h2 class="serif">${escapeHTML(unit.name)}</h2>
+                    ${leaderLine ? `<p class="leader">${leaderLine}</p>` : ''}
+                    <p>${escapeHTML(unit.description)}</p>
+                    <p class="parishes"><strong>Parishes:</strong> ${escapeHTML(unit.parishes)}</p>
+                `;
+                return card;
+            }
+
+            const container = document.getElementById('archdeaconries-grid');
+            if (container) {
+                units.forEach(u => container.appendChild(createCard(u)));
+            }
+        })();
     </script>
 </body>
 </html>

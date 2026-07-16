@@ -29,44 +29,106 @@
         }
         .clergy-grid {
             display: grid;
-            gap: var(--spacing-lg);
+            gap: 1rem;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
         }
-        .clergy-card img {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            object-fit: cover;
-            border-radius: var(--border-radius);
-            margin-bottom: var(--spacing-sm);
+        .clergy-card {
+            background: #fafbfc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
         }
-        .clergy-placeholder-img {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            border-radius: var(--border-radius);
-            margin-bottom: var(--spacing-sm);
+        .clergy-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+        }
+        .clergy-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--accent-color);
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--accent-color);
+            font-size: 0.7rem;
             color: var(--text-secondary);
-            font-size: 0.85rem;
             text-align: center;
+        }
+        .clergy-info {
+            flex: 1;
+        }
+        .clergy-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: #1a2a44;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-color: var(--secondary-color);
+            text-underline-offset: 4px;
+            margin-bottom: 0.2rem;
+        }
+        .clergy-name:hover {
+            color: var(--primary-color);
+        }
+        .clergy-parish {
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+        }
+        .modal-detail {
+            margin-bottom: 1rem;
+        }
+        .modal-detail strong {
+            display: block;
+            margin-bottom: 0.2rem;
+            color: #1a2a44;
         }
     </style>
 </head>
 <body>
-    <!--
-        CONTENT NOTE FOR EDITORS:
-        Clergy entries are managed from the Admin Dashboard (Clergy tab) and load here
-        automatically. Please only add real, named clergy with their consent to publish
-        a photo and bio.
-    -->
     <div id="header-placeholder"></div>
     <main>
         <section class="page-header">
             <div class="container">
                 <h1 class="serif">Clergy Directory</h1>
-                <p>Find priests serving the Diocese of Igbomina West, with biographies, ordination history, and current parish assignments.</p>
+                <p>Find priests serving the Diocese of Igbomina West.</p>
             </div>
         </section>
         <section class="section-padding">
@@ -76,10 +138,216 @@
         </section>
     </main>
     <div id="footer-placeholder"></div>
+
+    <!-- Modal placeholder (hidden by default) -->
+    <div id="clergy-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
     <script src="assets/js/partials.js"></script>
+
+    <!-- Hardcoded clergy and immediate render -->
+    <script>
+        const hardcodedClergy = [
+            { name:"Rt. Rev. Dr. Timothy Olajide Adebayo", title:"Bishop", office:"Diocesan Bishop", station:"Archbishop Ephraim Ademowo Chapel, Bishop's Court", deanery:"Bishop's Court", phone:"08035532956", email:"", image_url:"bishop.png", currentParish:"Bishop's Court" },
+            { name:"Rev. Joshua Adebola Adeniyi", title:"Reverend", office:"Priest", station:"Archbishop Ephraim Ademowo Chapel, Bishop's Court", deanery:"Bishop's Court", phone:"", email:"", image_url:"", currentParish:"Bishop's Court" },
+            { name:"Ven. Ola-Vincent Akinduntire", title:"Venerable", office:"Archdeacon in the Cathedral", station:"Cathedral Church", deanery:"Cathedral", phone:"08032406766", email:"", image_url:"", currentParish:"Cathedral" },
+            { name:"Rev. Amos Oladeji Oderinde", title:"Reverend", office:"Cathedral Priest", station:"Cathedral Church", deanery:"Cathedral", phone:"", email:"", image_url:"", currentParish:"Cathedral" },
+            { name:"Pastor Samson Oluwaseun Afolayan", title:"Pastor", office:"Cathedral Worker", station:"Cathedral Church", deanery:"Cathedral", phone:"", email:"", image_url:"", currentParish:"Cathedral" },
+            { name:"Ven. Ezekiel Ademola Olawepo", title:"Venerable", office:"Priest", station:"St. James' Youth Chapel", deanery:"Cathedral", phone:"", email:"", image_url:"", currentParish:"St. James' Youth Chapel" },
+            { name:"Ven. Oludare Omotayo Eegundina", title:"Venerable", office:"Archdeacon", station:"St. Paul's, Agbamu", deanery:"Agbamu Archdeaconry", phone:"08038010468", email:"", image_url:"", currentParish:"St. Paul's, Agbamu" },
+            { name:"Rev. Johnson Adewale Philips", title:"Reverend", office:"Curate", station:"St. Paul's, Agbamu", deanery:"Agbamu Archdeaconry", phone:"", email:"", image_url:"", currentParish:"St. Paul's, Agbamu" },
+            { name:"MP. Mary Okolie", title:"Mission Partner", office:"Mission Partner", station:"Christ Church, Were", deanery:"Agbamu Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Christ Church, Were" },
+            { name:"Pastor Adeola Folorunsho", title:"Pastor", office:"Pastor", station:"New Covenant Church, Isale Agbamu", deanery:"Agbamu Archdeaconry", phone:"", email:"", image_url:"", currentParish:"New Covenant Church, Isale Agbamu" },
+            { name:"Pastor Moses Terzulum Shamiga", title:"Pastor", office:"Pastor", station:"Anglican Church of Pentecost, Ago Ishola", deanery:"Agbamu Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Anglican Church of Pentecost, Ago Ishola" },
+            { name:"Rev. Stephen Abimbola Oso", title:"Reverend", office:"Priest", station:"Anglican Chapel of Divine Providence, Araro/Eyeba", deanery:"Agbamu Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Anglican Chapel of Divine Providence, Araro/Eyeba" },
+            { name:"Rev. Canon David Tunde Olorundare", title:"Reverend Canon", office:"Administrator", station:"Holy Trinity Church, Oke-Ola, Oro", deanery:"Oke-Ola Archdeaconry", phone:"08062267241", email:"", image_url:"", currentParish:"Holy Trinity Church, Oke-Ola, Oro" },
+            { name:"Rev. David Gbenga Ayodele", title:"Reverend", office:"Curate", station:"Holy Trinity Church, Oke-Ola, Oro", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Holy Trinity Church, Oke-Ola, Oro" },
+            { name:"Rev. Canon Isaac Sunday Adeniyi", title:"Reverend Canon", office:"Priest", station:"Messiah Church, Irebode", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Messiah Church, Irebode" },
+            { name:"Rev. Canon Emmanuel O. Oyinloye", title:"Reverend Canon", office:"Priest", station:"Church of Advent, Oke-Ola, Oro", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Church of Advent, Oke-Ola, Oro" },
+            { name:"Rev. James Olorunniyi Oyinloye", title:"Reverend", office:"Priest", station:"Christ the Redeemer, Oke-Ola, Oro", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Christ the Redeemer, Oke-Ola, Oro" },
+            { name:"Rev. John Seyi Ayomitan", title:"Reverend", office:"Priest", station:"Church of Epiphany, Oke-Ola, Oro", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Church of Epiphany, Oke-Ola, Oro" },
+            { name:"Pastor Michael Seun Owolabi", title:"Pastor", office:"Pastor", station:"Anglican Church of Good News, Ago Iyanu", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Anglican Church of Good News, Ago Iyanu" },
+            { name:"Rev. Canon Morounranti Olajide Olawepo", title:"Reverend Canon", office:"Priest", station:"ANCOPEN, Muskow, Oro", deanery:"Oke-Ola Archdeaconry", phone:"", email:"", image_url:"", currentParish:"ANCOPEN, Muskow, Oro" },
+            { name:"Ven. Michael Olaniyi Oladipo", title:"Venerable", office:"Archdeacon", station:"St. Barnabas' Church, Sanmora", deanery:"Sanmora Archdeaconry", phone:"08038247471", email:"", image_url:"", currentParish:"St. Barnabas' Church, Sanmora" },
+            { name:"Rev. Gabriel Oladotun Adigun", title:"Reverend", office:"Curate", station:"St. Barnabas' Church, Sanmora", deanery:"Sanmora Archdeaconry", phone:"", email:"", image_url:"", currentParish:"St. Barnabas' Church, Sanmora" },
+            { name:"Pastor Marvelous Hosea", title:"Pastor", office:"Pastor", station:"St. Barnabas, Sanmora (Hausa Section)", deanery:"Sanmora Archdeaconry", phone:"", email:"", image_url:"", currentParish:"St. Barnabas, Sanmora (Hausa Section)" },
+            { name:"Ven. Oladimeji Kumuyi", title:"Venerable", office:"Priest", station:"Our Saviour's Church, Agbeoola", deanery:"Sanmora Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Our Saviour's Church, Agbeoola" },
+            { name:"Rev. Solomon Alhassan", title:"Reverend", office:"Priest", station:"Church of Transfiguration, Ilala / Anglican Church, Eggi Oyo-Ipo", deanery:"Sanmora Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Church of Transfiguration, Ilala / Eggi Oyo-Ipo" },
+            { name:"Rev. Igbekele Oluwafemi", title:"Reverend", office:"Priest", station:"Anglican Church, Buari / Araromi-Ipo", deanery:"Sanmora Archdeaconry", phone:"", email:"", image_url:"", currentParish:"Anglican Church, Buari / Araromi-Ipo" },
+            { name:"Rev. Samuel Ajiboye Adeyemi", title:"Reverend", office:"Acting Coordinator", station:"St. John's Church, Igbonla", deanery:"Igbonla Deanery", phone:"07030721234", email:"", image_url:"", currentParish:"St. John's Church, Igbonla" },
+            { name:"Pastor Matthew Awotoye", title:"Pastor", office:"Pastor", station:"St. Peter's Church, Egudu-Oja", deanery:"Igbonla Deanery", phone:"", email:"", image_url:"", currentParish:"St. Peter's Church, Egudu-Oja" },
+            { name:"MP. Joel Ekene Edimchi", title:"Mission Partner", office:"Mission Partner", station:"Anglican Church, Olate", deanery:"Igbonla Deanery", phone:"", email:"", image_url:"", currentParish:"Anglican Church, Olate" },
+            { name:"Ven. Raphael Oladimeji Ajibola", title:"Venerable", office:"Administrator", station:"Church of the Ascension, Oke-Osin, Iludun-Oro", deanery:"Iludun-Oro Deanery", phone:"", email:"", image_url:"", currentParish:"Church of the Ascension, Oke-Osin, Iludun-Oro" },
+            { name:"Rev. Canon Ademola Raphael", title:"Reverend Canon", office:"Priest", station:"Church of Resurrection, Oke-Omore, Iludun-Eju", deanery:"Iludun-Oro Deanery", phone:"", email:"", image_url:"", currentParish:"Church of Resurrection, Oke-Omore, Iludun-Eju" },
+            { name:"Rev. Canon Samson Ayorinde Adesina", title:"Reverend Canon", office:"Coordinator", station:"St. Stephen's Church, Ipee", deanery:"Ipee Deanery", phone:"08066603466", email:"", image_url:"", currentParish:"St. Stephen's Church, Ipee" },
+            { name:"Rev. Canon Peter Akinremi", title:"Reverend Canon", office:"Priest", station:"Anglican Model Parish, Ipee", deanery:"Ipee Deanery", phone:"", email:"", image_url:"", currentParish:"Anglican Model Parish, Ipee" },
+            { name:"Rev. Michael Fatuase", title:"Reverend", office:"Priest", station:"Anglican Church, Ago Baba Osi", deanery:"Ipee Deanery", phone:"", email:"", image_url:"", currentParish:"Anglican Church, Ago Baba Osi" },
+            { name:"Rev. Canon Joshua Seun Oluwadare", title:"Reverend Canon", office:"Coordinator", station:"St. Michael's Church, Igosun", deanery:"Igosun Deanery", phone:"08067492930", email:"", image_url:"", currentParish:"St. Michael's Church, Igosun" },
+            { name:"Rev. Matthew Sunday Onifade", title:"Reverend", office:"Priest", station:"Calvary Church, Obada/Amberi/Eleyoka", deanery:"Igosun Deanery", phone:"", email:"", image_url:"", currentParish:"Calvary Church, Obada/Amberi/Eleyoka" },
+            { name:"Rev. Samuel Opeyemi Ajayi", title:"Reverend", office:"Priest", station:"House of Prayer for All Nations Church, Igosun", deanery:"Igosun Deanery", phone:"", email:"", image_url:"", currentParish:"House of Prayer for All Nations Church, Igosun" }
+        ];
+
+        function normalizeName(name) {
+            return name.trim().toLowerCase();
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function createClergyCard(person) {
+            const card = document.createElement('div');
+            card.className = 'clergy-card';
+
+            // Thumbnail (circle)
+            const thumb = document.createElement('div');
+            thumb.className = 'clergy-thumb';
+            const imageSrc = person.image_url || person.imageUrl || person.imageBase64 || '';
+            if (imageSrc) {
+                thumb.innerHTML = `<img src="${escapeHTML(imageSrc)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            } else {
+                thumb.textContent = '👤'; // generic person icon
+            }
+
+            // Info (name + parish)
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'clergy-info';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'clergy-name';
+            nameSpan.textContent = person.name;
+            nameSpan.setAttribute('role', 'button');
+            nameSpan.setAttribute('tabindex', '0');
+            nameSpan.addEventListener('click', () => openModal(person));
+            nameSpan.addEventListener('keydown', (e) => { if (e.key === 'Enter') openModal(person); });
+
+            const parishDiv = document.createElement('div');
+            parishDiv.className = 'clergy-parish';
+            parishDiv.textContent = person.currentParish || person.station || '';
+
+            infoDiv.appendChild(nameSpan);
+            infoDiv.appendChild(parishDiv);
+
+            card.appendChild(thumb);
+            card.appendChild(infoDiv);
+            return card;
+        }
+
+        function openModal(person) {
+            const overlay = document.getElementById('clergy-modal');
+            const body = document.getElementById('modal-body');
+            if (!overlay || !body) return;
+
+            const imageSrc = person.image_url || person.imageUrl || person.imageBase64 || '';
+            let details = '';
+
+            if (imageSrc) {
+                details += `<img src="${escapeHTML(imageSrc)}" alt="${escapeHTML(person.name)}" style="width:100%;max-height:250px;object-fit:cover;border-radius:8px;margin-bottom:1.5rem;">`;
+            }
+
+            details += `<h2 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem;">${escapeHTML(person.name)}</h2>`;
+
+            if (person.title) details += `<div class="modal-detail"><strong>Title</strong> ${escapeHTML(person.title)}</div>`;
+            if (person.office) details += `<div class="modal-detail"><strong>Office</strong> ${escapeHTML(person.office)}</div>`;
+            if (person.station) details += `<div class="modal-detail"><strong>Station</strong> ${escapeHTML(person.station)}</div>`;
+            if (person.deanery) details += `<div class="modal-detail"><strong>Deanery</strong> ${escapeHTML(person.deanery)}</div>`;
+            if (person.currentParish) details += `<div class="modal-detail"><strong>Current Parish</strong> ${escapeHTML(person.currentParish)}</div>`;
+            if (person.ordainedYear) details += `<div class="modal-detail"><strong>Ordained Year</strong> ${escapeHTML(person.ordainedYear)}</div>`;
+            if (person.previousPostings) details += `<div class="modal-detail"><strong>Previous Postings</strong> ${escapeHTML(person.previousPostings)}</div>`;
+            if (person.bio) details += `<div class="modal-detail"><strong>Biography</strong> ${escapeHTML(person.bio)}</div>`;
+            if (person.phone) details += `<div class="modal-detail"><strong>Phone</strong> <a href="tel:${escapeHTML(person.phone)}">${escapeHTML(person.phone)}</a></div>`;
+            if (person.email) details += `<div class="modal-detail"><strong>Email</strong> <a href="mailto:${escapeHTML(person.email)}">${escapeHTML(person.email)}</a></div>`;
+
+            body.innerHTML = details;
+            overlay.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('clergy-modal');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        function renderList(clergyArray) {
+            const grid = document.getElementById('clergy-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            if (!clergyArray.length) {
+                grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;">No clergy found.</p>';
+                return;
+            }
+            clergyArray.forEach(person => grid.appendChild(createClergyCard(person)));
+        }
+
+        // Immediately show hardcoded list
+        let displayedClergy = hardcodedClergy.slice();
+        renderList(displayedClergy);
+
+        const hardcodedNames = new Set(hardcodedClergy.map(c => normalizeName(c.name)));
+
+        window.hardcodedNames = hardcodedNames;
+        window.updateClergyList = function(newFirestoreClergy) {
+            const additional = newFirestoreClergy.filter(c => {
+                return c.name && !window.hardcodedNames.has(normalizeName(c.name));
+            });
+            displayedClergy = hardcodedClergy.concat(additional);
+            renderList(displayedClergy);
+        };
+
+        // Modal close events
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'clergy-modal') closeModal();
+        });
+        document.getElementById('modal-close-btn')?.addEventListener('click', closeModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+
+    <!-- Firestore listener (appends, never overwrites) -->
     <script type="module">
-        import { loadAllClergy } from './assets/js/data.js';
-        loadAllClergy();
+        import { db } from './assets/js/firebase-config.js';
+        import { collection, query, orderBy, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        function normalizeName(name) {
+            return name.trim().toLowerCase();
+        }
+
+        if (db) {
+            try {
+                const q = query(collection(db, 'clergy'), orderBy('name'));
+                onSnapshot(q, (snapshot) => {
+                    const firestoreClergy = snapshot.docs.map(doc => {
+                        const data = doc.data();
+                        return {
+                            id: doc.id,
+                            name: data.name || '',
+                            title: data.title || '',
+                            office: data.office || '',
+                            station: data.station || data.currentParish || '',
+                            deanery: data.deanery || '',
+                            currentParish: data.currentParish || data.station || '',
+                            ordainedYear: data.ordainedYear || '',
+                            previousPostings: data.previousPostings || '',
+                            bio: data.bio || '',
+                            phone: data.phone || '',
+                            email: data.email || '',
+                            image_url: data.imageUrl || data.imageBase64 || ''
+                        };
+                    });
+                    if (window.updateClergyList) {
+                        window.updateClergyList(firestoreClergy);
+                    }
+                }, (error) => {
+                    console.warn('Firestore clergy listener error:', error.message);
+                });
+            } catch (err) {
+                console.warn('Could not connect to Firestore for clergy:', err.message);
+            }
+        }
     </script>
 </body>
 </html>

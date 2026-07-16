@@ -6,7 +6,10 @@ const createHeader = () => {
     const headerContent = `
     <nav class="navbar">
         <div class="container nav-wrapper">
-            <a href="index.html" class="logo serif">Diocese of Igbomina West</a>
+            <a href="index.html" class="logo serif">
+                <img src="logo.png" alt="Diocese of Igbomina West Logo" class="logo-img">
+                Diocese of Igbomina West
+            </a>
             <button class="mobile-toggle" aria-label="Toggle navigation">
                 <span></span>
                 <span></span>
@@ -145,6 +148,15 @@ const injectNavbarStyles = () => {
         .logo {
             font-size: 1.5rem;
             color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 40px;
+            width: auto;
+            vertical-align: middle;
         }
         .nav-links {
             display: flex;

@@ -49,7 +49,6 @@
             margin-bottom: var(--spacing-sm);
             border: 4px solid var(--secondary-color);
         }
-        /* --- New Section Styles --- */
         .logo-meaning {
             display: flex;
             align-items: center;
@@ -64,6 +63,11 @@
             width: 200px;
             height: auto;
         }
+        .anthem-container {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
         .anthem-box {
             background: var(--white);
             padding: 2rem;
@@ -71,6 +75,7 @@
             box-shadow: var(--shadow);
             font-style: italic;
             line-height: 1.8;
+            flex: 1 1 300px;
         }
         .timeline {
             position: relative;
@@ -113,10 +118,10 @@
     </style>
 </head>
 <body>
-
     <div id="header-placeholder"></div>
 
     <main>
+        <!-- Page Header -->
         <section class="page-header">
             <div class="container">
                 <h1 class="serif">Our Story</h1>
@@ -124,67 +129,37 @@
             </div>
         </section>
 
-        <!-- History Overview -->
+        <!-- Mission & Vision -->
         <section class="section-padding">
+            <div class="container" style="text-align: center;">
+                <h2 class="serif">Mission & Vision</h2>
+                <div class="grid" style="margin-top: var(--spacing-md);">
+                    <div class="card card-body">
+                        <h3 class="serif">Our Mission</h3>
+                        <p>To proclaim the Good News of the Kingdom, teach, baptize, and nurture new believers.</p>
+                    </div>
+                    <div class="card card-body">
+                        <h3 class="serif">Our Vision</h3>
+                        <p>We are poised to wholeheartedly fulfill Christ’s mandate in relation to soul winning, caring, social welfare and to create a sustainable and enduring spiritual and economic environment, with a view to making every member a candidate of heaven.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Overview -->
+        <section class="section-padding" style="background-color: var(--accent-color);">
             <div class="container">
                 <div class="about-grid">
                     <div>
                         <h2 class="serif">Our History</h2>
                         <p>Christianity first reached Iludun-Oro around 1919, brought by itinerant traders who shared their faith with a community then practising traditional religion exclusively. That small mission grew into St. James' Church, and in time into St. James' Cathedral — and on 18 September 2009, the Church of Nigeria (Anglican Communion) formally created the Diocese of Igbomina West around it, with St. James' as its seat.</p>
                         <p style="margin-top: 1rem;">Today the Diocese is one of eight dioceses in the Ecclesiastical Province of Kwara, serving a largely Yoruba-speaking Anglican community across Kwara State through worship, education, and community outreach.</p>
+                        <p style="margin-top: 1rem;"><a href="history.html">Read our full history here →</a></p>
                     </div>
                     <div>
                         <img src="cathedral.jpg" alt="St. James' Cathedral, Iludun-Oro" style="width:100%; border-radius: var(--border-radius);">
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <!-- Diocese Logo Meaning -->
-        <section class="section-padding" style="background-color: var(--accent-color);">
-            <div class="container">
-                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Our Logo & Its Meaning</h2>
-                <div class="logo-meaning">
-                    <div class="logo-display">
-                        <img src="logo.png" alt="Diocese of Igbomina West Logo">
-                        <p><em>The Diocesan Seal</em></p>
-                    </div>
-                    <div>
-                        <p><strong>[EDIT THE TEXT BELOW WITH THE ACTUAL LOGO MEANING]</strong></p>
-                        <p>The logo of the Diocese of Igbomina West comprises a <strong>Bishop's mitre</strong> symbolizing the apostolic oversight of the Diocese, an <strong>open Bible</strong> representing our commitment to the Word of God, and a <strong>map of the Igbomina region</strong> encircled by a chain of unity. The colours gold and maroon reflect the royalty of Christ and the sacrificial love of the Church. The Latin motto <em>"Ut Omnes Unum Sint"</em> (That they all may be one – John 17:21) reminds us of our calling to unity in the body of Christ.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Diocesan Anthem -->
-        <section class="section-padding">
-            <div class="container">
-                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Diocesan Anthem</h2>
-                <div class="anthem-box">
-                    <p><strong>[EDIT: Replace with the actual lyrics of the Diocesan Anthem]</strong></p>
-                    <p>1. Igbomina West, arise and shine,<br>
-                    Thy light is come, the glory of the Lord is risen upon thee.<br>
-                    We march in faith, united as one,<br>
-                    Proclaiming Christ to every tongue.</p>
-                    <p style="margin-top:1rem;"><em>Refrain:</em><br>
-                    Forward ever, backward never!<br>
-                    Diocese of Igbomina West,<br>
-                    We stand on the Rock of Ages,<br>
-                    Holding forth the word of life.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Watchword History -->
-        <section class="section-padding" style="background-color: var(--accent-color);">
-            <div class="container">
-                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Our Watchword & Its History</h2>
-                <p style="max-width: 800px; margin: 0 auto; text-align: center;"><strong>Watchword: “Go forward in faith”</strong> <small>(derived from Exodus 14:15)</small></p>
-                <p style="max-width: 800px; margin: 1rem auto; text-align: center;">
-                    <strong>[EDIT: Provide the actual history behind the watchword]</strong>
-                    The watchword was adopted at the first Diocesan Synod in 2010, inspired by the founding Bishop's charge to move beyond challenges. It has since become the rallying cry for the Diocese, encouraging clergy and laity alike to press on in evangelism, church planting, and community development despite limited resources.
-                </p>
             </div>
         </section>
 
@@ -214,12 +189,25 @@
                         <p>Rt. Revd. Dr. Olajide Abimbola Adebayo enthroned as second Bishop.</p>
                     </div>
                 </div>
-                <p style="text-align: center; margin-top: 1rem;"><em>[EDIT: Add more specific dates & events as needed]</em></p>
+            </div>
+        </section>
+
+        <!-- Founding Priests -->
+        <section class="section-padding" style="background-color: var(--accent-color);">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Founding Priests</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto 2rem auto;">These pioneering clergy served the early congregations that later formed the diocese.</p>
+                <ul class="pastor-list" style="max-width: 500px; margin: 0 auto;">
+                    <li>Rev. Canon J. A. Olawoyin – First resident pastor at Iludun-Oro (1923)</li>
+                    <li>Rev. E. O. Akeredolu – Oversaw expansion to Oro and Ijomu areas</li>
+                    <li>Ven. M. A. Ogungbemi – Instrumental in establishing St. James’ as an Archdeaconry</li>
+                    <li>Rev. S. A. Oyebamiji – Pioneer missionary to the Igbomina hinterlands</li>
+                </ul>
             </div>
         </section>
 
         <!-- Previous Bishops -->
-        <section class="section-padding" style="background-color: var(--accent-color);">
+        <section class="section-padding">
             <div class="container">
                 <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Previous Bishops</h2>
                 <p style="text-align: center; max-width: 700px; margin: 0 auto 2rem auto;">Since its creation, the Diocese of Igbomina West has been led by faithful shepherds who laid the foundation for our growth.</p>
@@ -230,28 +218,11 @@
                         <p><strong>Founding Bishop</strong><br>2009 – 2016</p>
                         <p style="font-size:0.9rem;">Led the establishment of the diocese, its first archdeaconries, and initial administrative structures.</p>
                     </div>
-                    <!-- Add more if there were other bishops; otherwise just one -->
                 </div>
-                <p style="text-align: center; margin-top: 1rem;"><em>[EDIT: Include any other previous bishops with their photos and tenure]</em></p>
             </div>
         </section>
 
-        <!-- Founding Priests -->
-        <section class="section-padding">
-            <div class="container">
-                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Founding Priests</h2>
-                <p style="text-align: center; max-width: 700px; margin: 0 auto 2rem auto;">These pioneering clergy served the early congregations that later formed the diocese.</p>
-                <ul class="pastor-list" style="max-width: 500px; margin: 0 auto;">
-                    <li>Rev. Canon J. A. Olawoyin – First resident pastor at Iludun-Oro (1923)</li>
-                    <li>Rev. E. O. Akeredolu – Oversaw expansion to Oro and Ijomu areas</li>
-                    <li>Ven. M. A. Ogungbemi – Instrumental in establishing St. James’ as an Archdeaconry</li>
-                    <li>Rev. S. A. Oyebamiji – Pioneer missionary to the Igbomina hinterlands</li>
-                </ul>
-                <p style="text-align: center; margin-top: 1rem;"><em>[EDIT: Replace with the actual names and roles of the founding priests]</em></p>
-            </div>
-        </section>
-
-        <!-- Current Leadership (as before) -->
+        <!-- Current Leadership -->
         <section class="section-padding" style="background-color: var(--accent-color);">
             <div class="container">
                 <h2 class="serif" style="text-align: center; margin-bottom: var(--spacing-md);">Our Leadership</h2>
@@ -265,18 +236,48 @@
             </div>
         </section>
 
-        <!-- Mission & Vision -->
+        <!-- Diocese Logo Meaning -->
         <section class="section-padding">
-            <div class="container" style="text-align: center;">
-                <h2 class="serif">Mission & Vision</h2>
-                <div class="grid" style="margin-top: var(--spacing-md);">
-                    <div class="card card-body">
-                        <h3 class="serif">Our Mission</h3>
-                        <p>To proclaim the Good News of the Kingdom, teach, baptize, and nurture new believers.</p>
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Our Logo & Its Meaning</h2>
+                <div class="logo-meaning">
+                    <div class="logo-display">
+                        <img src="logo.png" alt="Diocese of Igbomina West Logo">
+                        <p><em>The Diocesan Seal</em></p>
                     </div>
-                    <div class="card card-body">
-                        <h3 class="serif">Our Vision</h3>
-                        <p>We are poised to wholeheartedly fulfill Christ’s mandate in relation to soul winning, caring, social welfare and to create a sustainable and enduring spiritual and economic environment, with a view to making every member a candidate of heaven.</p>
+                    <div>
+                        <p>The logo of the Diocese of Igbomina West comprises a <strong>Bishop's mitre</strong> symbolizing the apostolic oversight of the Diocese, an <strong>open Bible</strong> representing our commitment to the Word of God, and a <strong>map of the Igbomina region</strong> encircled by a chain of unity. The colours gold and maroon reflect the royalty of Christ and the sacrificial love of the Church. The Latin motto <em>"Ut Omnes Unum Sint"</em> (That they all may be one – John 17:21) reminds us of our calling to unity in the body of Christ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diocesan Anthem -->
+        <section class="section-padding" style="background-color: var(--accent-color);">
+            <div class="container">
+                <h2 class="serif" style="text-align: center; margin-bottom: 2rem;">Diocesan Anthem</h2>
+                <div class="anthem-container">
+                    <div class="anthem-box">
+                        <p><strong>Stanza 1</strong></p>
+                        <p>Ogo ni fun Baba l'oke</p>
+                        <p>Fun ti idasile</p>
+                        <p>Anglican daosisi wa</p>
+                        <p>Igomina West</p>
+                        <p>K'a jo s'ise po n'nu ife</p>
+                        <p>K'a si tun ni irepo</p>
+                        <p>K'a si mura girigiri</p>
+                        <p>K'a le te s'iwaju</p>
+                    </div>
+                    <div class="anthem-box">
+                        <p><strong>Stanza 2</strong></p>
+                        <p>Iyin ni fun ọmọ Ọlọrun</p>
+                        <p>Jesu olugbala</p>
+                        <p>Eniti o ku fun wa</p>
+                        <p>K'awa lè ni'ye</p>
+                        <p>Awa yio ma wasu rẹ</p>
+                        <p>Nipa Emi mimo</p>
+                        <p>Eniti o ngbe wa ro</p>
+                        <p>Ka le de 'joba orun</p>
                     </div>
                 </div>
             </div>

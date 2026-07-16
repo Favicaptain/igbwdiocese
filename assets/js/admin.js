@@ -19,9 +19,6 @@ import { getStorage, ref as storageRef, uploadString, getDownloadURL } from "htt
 
 const storage = (typeof app !== 'undefined') ? getStorage(app) : null;
 
-// Every content section a Content Admin can be scoped to. Keep this in sync
-// with VALID_SECTIONS in netlify/functions/manage-admin.js (no longer used)
-// and the collection names checked in firestore.rules.
 const VALID_SECTIONS = [
     'news', 'events', 'sermons', 'gallery', 'parishes',
     'clergy', 'leadership', 'archdeaconries', 'ministries',
@@ -33,8 +30,6 @@ let currentTab = 'news';
 let unsubscribe = null;
 let canManageAdmins = false;
 let currentUserEmail = '';
-// null = full access (Super Admin); otherwise the array of sections this
-// Content Admin is scoped to.
 let myPermissions = null;
 
 // DOM Elements
@@ -61,7 +56,6 @@ onAuthStateChanged(auth, async (user) => {
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
 
-        // For new users, create a visitor profile with no access.
         if (!userSnap.exists()) {
             await setDoc(userRef, {
                 name: user.displayName || "",
@@ -91,11 +85,9 @@ onAuthStateChanged(auth, async (user) => {
                 lastLogin: serverTimestamp()
             });
         } else {
-            // Existing user – just update last login, never overwrite role/permissions.
             await updateDoc(userRef, { lastLogin: serverTimestamp() });
         }
 
-        // Read final user data.
         const userData = (await getDoc(userRef)).data();
         if (!userData) {
             await signOut(auth);
@@ -110,7 +102,7 @@ onAuthStateChanged(auth, async (user) => {
 
         canManageAdmins = userData.role === "super_admin";
         if (canManageAdmins) {
-            myPermissions = null; // Full access
+            myPermissions = null;
         } else {
             const perms = userData.permissions || {};
             myPermissions = Object.keys(perms).filter(key => perms[key] === true);
@@ -215,8 +207,7 @@ function switchTab(tab) {
     if (exportBtn) exportBtn.style.display = (tab === 'parishes') ? 'inline-block' : 'none';
 }
 
-// ---------- Admin management (direct Firestore, no Netlify) ----------
-
+// ---------- Admin management ----------
 function sectionLabel(section) {
     return section.charAt(0).toUpperCase() + section.slice(1);
 }
@@ -243,11 +234,7 @@ async function loadAdminsList() {
     const listEl = document.getElementById('admins-list');
     listEl.innerHTML = '<p class="empty-state">Loading admins…</p>';
     try {
-        // Only show content_admins and super_admins.
-        const q = query(
-            collection(db, "users"),
-            where("role", "in", ["content_admin", "super_admin"])
-        );
+        const q = query(collection(db, "users"), where("role", "in", ["content_admin", "super_admin"]));
         const snapshot = await getDocs(q);
         if (snapshot.empty) {
             listEl.innerHTML = '<p class="empty-state">No admins found.</p>';
@@ -310,7 +297,6 @@ document.getElementById('admins-list').addEventListener('click', async (e) => {
         if (!confirm(`Remove admin access for ${email}?`)) return;
         btn.disabled = true;
         try {
-            // Downgrade to visitor and remove all content permissions.
             await updateDoc(doc(db, "users", uid), {
                 role: "visitor",
                 permissions: {
@@ -345,7 +331,6 @@ document.getElementById('admins-list').addEventListener('click', async (e) => {
         const checked = getCheckedSections(editorDiv.querySelector('.perm-checkboxes'));
         btn.disabled = true;
         try {
-            // Build a clean permissions map.
             const perms = {};
             VALID_SECTIONS.forEach(s => { perms[s] = checked.includes(s); });
             await updateDoc(doc(db, "users", uid), { permissions: perms });
@@ -357,7 +342,6 @@ document.getElementById('admins-list').addEventListener('click', async (e) => {
     }
 });
 
-// Invite form: promote an existing user (must have signed in at least once).
 document.getElementById('invite-admin-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('invite-email').value.trim();
@@ -373,7 +357,6 @@ document.getElementById('invite-admin-form').addEventListener('submit', async (e
     resultBox.style.display = 'block';
     resultBox.textContent = 'Working…';
     try {
-        // Look for the user by email.
         const q = query(collection(db, "users"), where("email", "==", email));
         const snapshot = await getDocs(q);
         if (snapshot.empty) {
@@ -401,9 +384,6 @@ document.getElementById('invite-admin-form').addEventListener('submit', async (e
     }
 });
 
-// ---------- (rest of the file unchanged) ----------
-// ... (dynamic form fields, image pipeline, CRUD operations, export)
-
 // 3. Dynamic Form Fields
 function renderFields() {
     let html = '';
@@ -430,15 +410,18 @@ function renderFields() {
             <div><label>Video/Audio Link (URL)</label><input type="url" id="linkUrl" required></div>
         `;
     } else if (currentTab === 'gallery') {
+        // Now includes album field
         html = `
             <div><label>Caption</label><input type="text" id="caption"></div>
             <div><label>Date</label><input type="date" id="date" required></div>
+            <div><label>Album</label><input type="text" id="album" placeholder="e.g. Synod, Youth Camp" required></div>
             <div><label>Image</label><input type="file" id="image-file" accept="image/*" required><img id="image-preview"></div>
         `;
     } else if (currentTab === 'parishes') {
         html = `
             <div><label>Parish Name</label><input type="text" id="parishName" required></div>
             <div><label>Short identifier (e.g. st-peters-anglican)</label><input type="text" id="parishSlug" required></div>
+            <div><label>Deanery/Archdeaconry</label><input type="text" id="deanery" required></div>
             <div><label>History</label><textarea id="history"></textarea></div>
             <div><label>Founded</label><input type="text" id="founded"></div>
             <div><label>Priests</label><input type="text" id="priests" placeholder="Comma-separated"></div>
@@ -471,10 +454,6 @@ function renderFields() {
             <div><label>Bio</label><textarea id="bio"></textarea></div>
             <div><label>Photo</label><input type="file" id="image-file" accept="image/*"><img id="image-preview"></div>
         `;
-        // Note: the current and founding Bishop are hardcoded directly on
-        // leadership.html (with their full biographies), not managed here -
-        // this tab is only for Diocesan Officers and Archdeacons, to avoid
-        // a duplicate or conflicting "Bishop" entry appearing on the page.
     } else if (currentTab === 'archdeaconries') {
         html = `
             <div><label>Archdeaconry Name</label><input type="text" id="name" required placeholder="e.g. North Archdeaconry"></div>
@@ -532,7 +511,6 @@ function renderFields() {
     }
     formFields.innerHTML = html;
     
-    // Setup preview for image files
     const fileInput = document.getElementById('image-file');
     if (fileInput) {
         fileInput.addEventListener('change', handleImageSelect);
@@ -618,38 +596,33 @@ adminForm.addEventListener('submit', async (e) => {
     if (document.getElementById('bio')) data.bio = document.getElementById('bio').value;
     if (document.getElementById('category')) data.category = document.getElementById('category').value;
     if (document.getElementById('fileUrl')) data.fileUrl = document.getElementById('fileUrl').value;
-    // Clergy
+    if (document.getElementById('album')) data.album = document.getElementById('album').value; // gallery album
+
     if (currentTab === 'clergy') {
         data.ordainedYear = document.getElementById('ordainedYear')?.value || '';
         data.currentParish = document.getElementById('currentParish')?.value || '';
         data.previousPostings = document.getElementById('previousPostings')?.value || '';
     }
-    // Leadership
     if (currentTab === 'leadership') {
         data.role = document.getElementById('role')?.value || '';
         data.title = document.getElementById('title')?.value || '';
     }
-    // Archdeaconries
     if (currentTab === 'archdeaconries') {
         data.archdeacon = document.getElementById('archdeacon')?.value || '';
         data.parishesCovered = document.getElementById('parishesCovered')?.value || '';
     }
-    // Ministries
     if (currentTab === 'ministries') {
         data.leader = document.getElementById('leader')?.value || '';
     }
-    // Institutions
     if (currentTab === 'institutions') {
         data.contactInfo = document.getElementById('contactInfo')?.value || '';
     }
-    // Knowledge base
     if (currentTab === 'knowledge') {
         data.question = document.getElementById('question')?.value || '';
         data.answer = document.getElementById('answer')?.value || '';
     }
     
     if (processedBase64) {
-        // If Firebase Storage is available, upload and store a public URL
         if (storage) {
             try {
                 const slugVal = data.slug || document.getElementById('parishSlug')?.value || (data.name || currentTab).toLowerCase().replace(/[^a-z0-9]+/g, '-') || `${currentTab}-${Date.now()}`;
@@ -667,10 +640,10 @@ adminForm.addEventListener('submit', async (e) => {
         }
     }
 
-    // Parishes: collect detailed fields
     if (currentTab === 'parishes') {
         data.name = document.getElementById('parishName')?.value || '';
         data.slug = document.getElementById('parishSlug')?.value || (`parish-${Date.now()}`);
+        data.deanery = document.getElementById('deanery')?.value || '';
         data.history = document.getElementById('history')?.value || '';
         data.founded = document.getElementById('founded')?.value || '';
         data.priests = document.getElementById('priests')?.value || '';
@@ -706,8 +679,6 @@ adminForm.addEventListener('submit', async (e) => {
     }
 });
 
-// Escape user-supplied text before it's inserted via innerHTML, to prevent
-// stored-XSS if a Firestore document ever contains HTML/script content.
 function escapeHTML(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -767,10 +738,10 @@ window.deleteItem = async (id) => {
 window.editItemWithData = (dataJson, id) => {
     const item = JSON.parse(dataJson);
     document.getElementById('item-id').value = id || '';
-    // Populate fields depending on tab
     if (currentTab === 'parishes') {
         document.getElementById('parishName').value = item.name || '';
         document.getElementById('parishSlug').value = item.slug || '';
+        document.getElementById('deanery').value = item.deanery || '';
         document.getElementById('history').value = item.history || '';
         document.getElementById('founded').value = item.founded || '';
         document.getElementById('priests').value = item.priests || '';
@@ -782,18 +753,14 @@ window.editItemWithData = (dataJson, id) => {
         document.getElementById('email').value = item.email || '';
         editorTitle.textContent = 'Edit Parish';
     } else {
-        // Generic: populate any field currently in the form whose id matches a
-        // property on the stored item. Works for every tab automatically,
-        // since each tab's field ids match the Firestore field names.
         formFields.querySelectorAll('input, textarea, select').forEach(el => {
-            if (el.type === 'file') return; // can't repopulate a file input
+            if (el.type === 'file') return;
             if (Object.prototype.hasOwnProperty.call(item, el.id)) {
                 el.value = item[el.id] || '';
             }
         });
         editorTitle.textContent = `Edit ${currentTab.charAt(0).toUpperCase() + currentTab.slice(1)}`;
     }
-    // Show existing image as a preview if present (clergy/leadership/news/gallery)
     const existingImage = item.imageUrl || item.imageBase64;
     const preview = document.getElementById('image-preview');
     if (existingImage && preview) {
@@ -811,7 +778,6 @@ document.getElementById('cancel-btn').addEventListener('click', () => {
     editorTitle.textContent = `Add ${currentTab.charAt(0).toUpperCase() + currentTab.slice(1)}`;
 });
 
-// Export all parishes as JSON for server-side publishing
 const exportBtn = document.getElementById('export-parishes-btn');
 if (exportBtn) {
     exportBtn.addEventListener('click', async () => {

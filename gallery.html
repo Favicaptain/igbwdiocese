@@ -5,42 +5,369 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Photo Gallery | Diocese of Igbomina West</title>
     <meta name="description" content="Browse photos and moments from the Diocese of Igbomina West community, events, and worship activities.">
-    <meta name="keywords" content="church gallery, Diocese of Igbomina West photos, events, worship">
-    <meta name="author" content="Diocese of Igbomina West">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Photo Gallery | Diocese of Igbomina West">
-    <meta property="og:description" content="View photos and highlights from the Diocese of Igbomina West community.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://example.com/gallery.html">
-    <meta property="og:site_name" content="Diocese of Igbomina West">
-    <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://example.com/gallery.html">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
+        .page-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: var(--spacing-lg) 0;
+            text-align: center;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+        .clear-btn {
+            padding: 0.5rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
         .gallery-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 1rem;
+        }
+        .gallery-item {
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+        }
+        .gallery-item .caption {
+            padding: 0.5rem 0.8rem;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            font-size: 0.85rem;
+        }
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 85%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .lightbox-caption {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
     <div id="header-placeholder"></div>
     <main>
+        <section class="page-header">
+            <div class="container">
+                <h1 class="serif">Photo Gallery</h1>
+                <p>Life in the Diocese – moments from our services, events and gatherings.</p>
+            </div>
+        </section>
         <section class="section-padding">
             <div class="container">
-                <h1 class="serif" style="text-align: center; margin-bottom: var(--spacing-lg);">Life in the Diocese</h1>
-                <div id="gallery-grid" class="gallery-grid"></div>
+                <!-- Filter Controls -->
+                <div class="filters" id="filters-container">
+                    <select id="album-select" class="filter-select">
+                        <option value="">All Albums</option>
+                    </select>
+                    <select id="month-select" class="filter-select">
+                        <option value="">Any Month</option>
+                    </select>
+                    <select id="year-select" class="filter-select">
+                        <option value="">Any Year</option>
+                    </select>
+                    <button id="clear-filters" class="clear-btn">Clear Filters</button>
+                </div>
+                <!-- Gallery Grid -->
+                <div id="gallery-grid" class="gallery-grid">
+                    <p style="text-align:center;grid-column:1/-1;">Loading photos…</p>
+                </div>
             </div>
         </section>
     </main>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightbox-close">&times;</button>
+        <img src="" alt="" id="lightbox-img">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
     <div id="footer-placeholder"></div>
     <script src="assets/js/partials.js"></script>
     <script type="module">
-        import { loadAllGallery } from './assets/js/data.js';
-        loadAllGallery();
+        import { db } from './assets/js/firebase-config.js';
+        import { collection, query, orderBy, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // DOM refs
+        const albumSelect = document.getElementById('album-select');
+        const monthSelect = document.getElementById('month-select');
+        const yearSelect = document.getElementById('year-select');
+        const clearBtn = document.getElementById('clear-filters');
+        const galleryGrid = document.getElementById('gallery-grid');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        // State
+        let allPhotos = [];
+        let currentAlbum = '';
+        let currentMonth = '';
+        let currentYear = '';
+
+        // Helpers
+        function escapeHTML(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function getImageUrl(doc) {
+            return doc.imageUrl || doc.imageBase64 || '';
+        }
+
+        // Parse date field (string "YYYY-MM-DD" or Firestore timestamp)
+        function parseDate(photo) {
+            if (!photo.date) return null;
+            // If it's a Firestore timestamp with toDate
+            if (photo.date.toDate) {
+                return photo.date.toDate();
+            }
+            // If it's a string like "2025-06-15"
+            const d = new Date(photo.date);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function getMonthName(monthIndex) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return months[monthIndex] || '';
+        }
+
+        // Update filter dropdowns based on current album selection
+        function updateFilters() {
+            // Get filtered photos by album only (ignore month/year for populating)
+            let albumFiltered = allPhotos;
+            if (currentAlbum) {
+                albumFiltered = allPhotos.filter(p => p.album === currentAlbum);
+            }
+
+            // Available months and years from these photos
+            const monthsSet = new Set();
+            const yearsSet = new Set();
+
+            albumFiltered.forEach(p => {
+                const d = parseDate(p);
+                if (d) {
+                    monthsSet.add(d.getMonth()); // 0-11
+                    yearsSet.add(d.getFullYear());
+                }
+            });
+
+            // Populate month select
+            monthSelect.innerHTML = '<option value="">Any Month</option>';
+            Array.from(monthsSet).sort((a,b) => a-b).forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = getMonthName(m);
+                if (m == currentMonth) opt.selected = true;
+                monthSelect.appendChild(opt);
+            });
+
+            // Populate year select
+            yearSelect.innerHTML = '<option value="">Any Year</option>';
+            Array.from(yearsSet).sort((a,b) => b-a).forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                if (y == currentYear) opt.selected = true;
+                yearSelect.appendChild(opt);
+            });
+        }
+
+        // Re-populate album dropdown from all photos
+        function updateAlbumDropdown() {
+            const albums = new Set(allPhotos.map(p => p.album).filter(Boolean));
+            albumSelect.innerHTML = '<option value="">All Albums</option>';
+            Array.from(albums).sort().forEach(album => {
+                const opt = document.createElement('option');
+                opt.value = album;
+                opt.textContent = album;
+                if (album === currentAlbum) opt.selected = true;
+                albumSelect.appendChild(opt);
+            });
+        }
+
+        // Render grid based on current filters
+        function renderGrid() {
+            galleryGrid.innerHTML = '';
+
+            let filtered = allPhotos;
+            if (currentAlbum) {
+                filtered = filtered.filter(p => p.album === currentAlbum);
+            }
+            if (currentMonth !== '') {
+                filtered = filtered.filter(p => {
+                    const d = parseDate(p);
+                    return d && d.getMonth() == currentMonth;
+                });
+            }
+            if (currentYear !== '') {
+                filtered = filtered.filter(p => {
+                    const d = parseDate(p);
+                    return d && d.getFullYear() == currentYear;
+                });
+            }
+
+            if (filtered.length === 0) {
+                galleryGrid.innerHTML = '<p style="text-align:center;grid-column:1/-1;">No photos match the selected filters.</p>';
+                return;
+            }
+
+            filtered.forEach(photo => {
+                const imageSrc = getImageUrl(photo);
+                if (!imageSrc) return;
+
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.innerHTML = `
+                    <img src="${escapeHTML(imageSrc)}" alt="${escapeHTML(photo.caption || '')}" loading="lazy">
+                    ${photo.caption ? `<div class="caption">${escapeHTML(photo.caption)}</div>` : ''}
+                `;
+                item.addEventListener('click', () => openLightbox(photo));
+                galleryGrid.appendChild(item);
+            });
+        }
+
+        // Lightbox
+        function openLightbox(photo) {
+            lightboxImg.src = getImageUrl(photo);
+            lightboxCaption.textContent = photo.caption || '';
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+        }
+
+        // Event listeners
+        albumSelect.addEventListener('change', (e) => {
+            currentAlbum = e.target.value;
+            // Reset month/year if album changes? Better to keep but update available options.
+            // We'll just update the dropdowns but keep current month/year if still valid.
+            updateFilters();
+            renderGrid();
+        });
+
+        monthSelect.addEventListener('change', (e) => {
+            currentMonth = e.target.value;
+            renderGrid();
+        });
+
+        yearSelect.addEventListener('change', (e) => {
+            currentYear = e.target.value;
+            renderGrid();
+        });
+
+        clearBtn.addEventListener('click', () => {
+            currentAlbum = '';
+            currentMonth = '';
+            currentYear = '';
+            albumSelect.value = '';
+            monthSelect.value = '';
+            yearSelect.value = '';
+            updateFilters();
+            updateAlbumDropdown();
+            renderGrid();
+        });
+
+        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+
+        // Firestore listener
+        if (db) {
+            const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
+            onSnapshot(q, (snapshot) => {
+                allPhotos = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // Update album dropdown
+                updateAlbumDropdown();
+                // Update month/year filters (based on current album)
+                updateFilters();
+                // Render
+                renderGrid();
+            }, (error) => {
+                console.error(error);
+                galleryGrid.innerHTML = '<p style="text-align:center;grid-column:1/-1;">Failed to load photos.</p>';
+            });
+        } else {
+            galleryGrid.innerHTML = '<p style="text-align:center;grid-column:1/-1;">Unable to connect to photo library.</p>';
+        }
     </script>
 </body>
 </html>
