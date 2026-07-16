@@ -1,5 +1,5 @@
 import { db, auth, app } from './firebase-config.js';
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
     collection,
     addDoc,
@@ -15,24 +15,8 @@ import {
     orderBy,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getStorage, ref as storageRef, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-const storage = (typeof app !== 'undefined') ? getStorage(app) : null;
-
-const VALID_SECTIONS = [
-    'news', 'events', 'sermons', 'gallery', 'parishes',
-    'clergy', 'leadership', 'archdeaconries', 'ministries',
-    'institutions', 'knowledge', 'documents', 'downloads',
-];
-
-// State
-let currentTab = 'news';
-let unsubscribe = null;
-let canManageAdmins = false;
-let currentUserEmail = '';
-let myPermissions = null;
-
-// DOM Elements
+// ---------- DOM Elements ----------
 const loginSection = document.getElementById('login-section');
 const dashboardSection = document.getElementById('dashboard-section');
 const loginForm = document.getElementById('login-form');
@@ -45,8 +29,23 @@ const editorArea = document.getElementById('editor-area');
 const listArea = document.getElementById('list-area');
 const adminsArea = document.getElementById('admins-area');
 const adminsTabBtn = document.getElementById('admins-tab-btn');
+const progressOverlay = document.getElementById('progress-overlay');   // new
+const progressBar = document.getElementById('progress-bar');           // new
 
-// 1. Auth Logic
+const VALID_SECTIONS = [
+    'news', 'events', 'sermons', 'gallery', 'parishes',
+    'clergy', 'leadership', 'archdeaconries', 'ministries',
+    'institutions', 'knowledge', 'documents', 'downloads',
+];
+
+let currentTab = 'news';
+let unsubscribe = null;
+let canManageAdmins = false;
+let currentUserEmail = '';
+let myPermissions = null;
+let processedBase64 = null;
+
+// ---------- Auth ----------
 onAuthStateChanged(auth, async (user) => {
     if (user) {
         loginSection.style.display = 'none';
@@ -63,23 +62,10 @@ onAuthStateChanged(auth, async (user) => {
                 role: "visitor",
                 active: true,
                 permissions: {
-                    dashboard: false,
-                    news: false,
-                    events: false,
-                    sermons: false,
-                    gallery: false,
-                    parishes: false,
-                    clergy: false,
-                    leadership: false,
-                    archdeaconries: false,
-                    ministries: false,
-                    institutions: false,
-                    knowledge: false,
-                    documents: false,
-                    downloads: false,
-                    users: false,
-                    admins: false,
-                    settings: false
+                    dashboard: false, news: false, events: false, sermons: false, gallery: false,
+                    parishes: false, clergy: false, leadership: false, archdeaconries: false,
+                    ministries: false, institutions: false, knowledge: false, documents: false,
+                    downloads: false, users: false, admins: false, settings: false
                 },
                 createdAt: serverTimestamp(),
                 lastLogin: serverTimestamp()
@@ -101,12 +87,8 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         canManageAdmins = userData.role === "super_admin";
-        if (canManageAdmins) {
-            myPermissions = null;
-        } else {
-            const perms = userData.permissions || {};
-            myPermissions = Object.keys(perms).filter(key => perms[key] === true);
-        }
+        myPermissions = canManageAdmins ? null
+            : Object.keys(userData.permissions || {}).filter(k => userData.permissions[k] === true);
 
         adminsTabBtn.style.display = canManageAdmins ? 'inline-block' : 'none';
         applyTabVisibility();
@@ -145,8 +127,7 @@ function applyTabVisibility() {
     tabButtons.forEach(btn => {
         const tab = btn.dataset.tab;
         if (!tab || tab === 'admins') return;
-        const visible = myPermissions === null || myPermissions.includes(tab);
-        btn.style.display = visible ? 'inline-block' : 'none';
+        btn.style.display = (myPermissions === null || myPermissions.includes(tab)) ? 'inline-block' : 'none';
     });
 }
 
@@ -173,7 +154,7 @@ loginForm.addEventListener('submit', async (e) => {
 
 document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
 
-// 2. Tab Management
+// ---------- Tab Management ----------
 tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
         tabButtons.forEach(b => b.classList.remove('active'));
@@ -184,7 +165,6 @@ tabButtons.forEach(btn => {
 
 function switchTab(tab) {
     currentTab = tab;
-
     if (tab === 'admins') {
         editorArea.style.display = 'none';
         listArea.style.display = 'none';
@@ -196,7 +176,6 @@ function switchTab(tab) {
     editorArea.style.display = 'block';
     listArea.style.display = 'block';
     adminsArea.style.display = 'none';
-
     editorTitle.textContent = `Add ${tab.charAt(0).toUpperCase() + tab.slice(1)}`;
     adminForm.reset();
     document.getElementById('item-id').value = '';
@@ -207,7 +186,7 @@ function switchTab(tab) {
     if (exportBtn) exportBtn.style.display = (tab === 'parishes') ? 'inline-block' : 'none';
 }
 
-// ---------- Admin management ----------
+// ---------- Admin Management ----------
 function sectionLabel(section) {
     return section.charAt(0).toUpperCase() + section.slice(1);
 }
@@ -240,18 +219,15 @@ async function loadAdminsList() {
             listEl.innerHTML = '<p class="empty-state">No admins found.</p>';
             return;
         }
-
         listEl.innerHTML = '';
         snapshot.forEach(docSnap => {
             const a = docSnap.data();
             const aId = docSnap.id;
             const isSelf = a.email === currentUserEmail;
-            const sectionsTag = a.role === "super_admin"
-                ? 'Full access (Super Admin)'
+            const sectionsTag = a.role === "super_admin" ? 'Full access (Super Admin)'
                 : (a.permissions && Object.keys(a.permissions).length
                     ? Object.keys(a.permissions).filter(k => a.permissions[k]).map(sectionLabel).join(', ')
                     : 'No sections granted yet');
-
             const div = document.createElement('div');
             div.className = 'admin-item';
             div.style.flexDirection = 'column';
@@ -267,7 +243,6 @@ async function loadAdminsList() {
                 <div class="perm-editor" data-uid="${escapeHTML(aId)}" style="display:none;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border-color, #ddd);"></div>
             `;
             listEl.appendChild(div);
-
             if (a.role === "content_admin") {
                 const editorDiv = div.querySelector('.perm-editor');
                 const currentPerms = a.permissions ? Object.keys(a.permissions).filter(k => a.permissions[k]) : [];
@@ -360,22 +335,16 @@ document.getElementById('invite-admin-form').addEventListener('submit', async (e
         const q = query(collection(db, "users"), where("email", "==", email));
         const snapshot = await getDocs(q);
         if (snapshot.empty) {
-            resultBox.innerHTML = `<p>No user with email <strong>${escapeHTML(email)}</strong> found. 
-            They need to sign in to the admin dashboard at least once before they can be promoted. 
-            You can send them this login page: <a href="/reg.html">Admin Login</a>.</p>`;
+            resultBox.innerHTML = `<p>No user with email <strong>${escapeHTML(email)}</strong> found. They need to sign in at least once before promotion.</p>`;
             return;
         }
 
         const userDoc = snapshot.docs[0];
         const perms = {};
         VALID_SECTIONS.forEach(s => { perms[s] = permissions.includes(s); });
-        await updateDoc(doc(db, "users", userDoc.id), {
-            role: "content_admin",
-            permissions: perms
-        });
+        await updateDoc(doc(db, "users", userDoc.id), { role: "content_admin", permissions: perms });
 
-        resultBox.innerHTML = `<p><strong>${escapeHTML(email)}</strong> has been promoted to Content Admin with access to: 
-        ${escapeHTML(permissions.map(sectionLabel).join(', '))}.</p>`;
+        resultBox.innerHTML = `<p><strong>${escapeHTML(email)}</strong> has been promoted to Content Admin with access to: ${escapeHTML(permissions.map(sectionLabel).join(', '))}.</p>`;
         document.getElementById('invite-admin-form').reset();
         renderSectionCheckboxes(invitePermsGrid, []);
         loadAdminsList();
@@ -384,7 +353,7 @@ document.getElementById('invite-admin-form').addEventListener('submit', async (e
     }
 });
 
-// 3. Dynamic Form Fields
+// ---------- Dynamic Forms ----------
 function renderFields() {
     let html = '';
     if (currentTab === 'news') {
@@ -410,7 +379,6 @@ function renderFields() {
             <div><label>Video/Audio Link (URL)</label><input type="url" id="linkUrl" required></div>
         `;
     } else if (currentTab === 'gallery') {
-        // Now includes album field
         html = `
             <div><label>Caption</label><input type="text" id="caption"></div>
             <div><label>Date</label><input type="date" id="date" required></div>
@@ -510,19 +478,20 @@ function renderFields() {
         `;
     }
     formFields.innerHTML = html;
-    
+
     const fileInput = document.getElementById('image-file');
     if (fileInput) {
         fileInput.addEventListener('change', handleImageSelect);
     }
 }
 
-// 4. Image Pipeline
-let processedBase64 = null;
-
+// ---------- Image Handling (no Storage, base64 only) ----------
 async function handleImageSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
+
+    // Show a mini-progress overlay while processing
+    showProgress(true, 'Processing image...');
 
     const reader = new FileReader();
     reader.onload = function(event) {
@@ -531,7 +500,7 @@ async function handleImageSelect(e) {
             const canvas = document.createElement('canvas');
             let width = img.width;
             let height = img.height;
-            const MAX_SIZE = 1200;
+            const MAX_SIZE = 800;
 
             if (width > height) {
                 if (width > MAX_SIZE) {
@@ -549,40 +518,67 @@ async function handleImageSelect(e) {
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            
-            processedBase64 = canvas.toDataURL('image/jpeg', 0.75);
-            
+
+            processedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+
             const preview = document.getElementById('image-preview');
-            preview.src = processedBase64;
-            preview.style.display = 'block';
-            
-            const sizeKB = Math.round((processedBase64.length * 3/4) / 1024);
-            console.log(`Image processed: ~${sizeKB} KB`);
-            
-            if (processedBase64.length > 1000000) {
+            if (preview) {
+                preview.src = processedBase64;
+                preview.style.display = 'block';
+            }
+
+            const sizeKB = Math.round((processedBase64.length * 0.75) / 1024);
+            console.log(`Image compressed: ~${sizeKB} KB`);
+
+            if (processedBase64.length > 900000) {
                 alert("Image is too large even after compression. Please use a smaller file.");
                 processedBase64 = null;
                 e.target.value = '';
             }
+
+            showProgress(false);
         };
         img.src = event.target.result;
     };
     reader.readAsDataURL(file);
 }
 
-// 5. CRUD Operations
+function showProgress(show, message = 'Saving...') {
+    if (!progressOverlay) return;
+    if (show) {
+        progressOverlay.style.display = 'flex';
+        if (progressBar) progressBar.style.width = '0%';
+        document.getElementById('progress-message').textContent = message;
+        // Animate progress bar (fake fill) – not tied to actual upload
+        let width = 0;
+        window._progressInterval = setInterval(() => {
+            if (width >= 90) clearInterval(window._progressInterval);
+            else {
+                width += 10;
+                if (progressBar) progressBar.style.width = width + '%';
+            }
+        }, 200);
+    } else {
+        if (progressBar) progressBar.style.width = '100%';
+        setTimeout(() => {
+            if (progressOverlay) progressOverlay.style.display = 'none';
+            if (window._progressInterval) clearInterval(window._progressInterval);
+        }, 500);
+    }
+}
+
+// ---------- CRUD ----------
 adminForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const submitBtn = document.getElementById('submit-btn');
     submitBtn.disabled = true;
     submitBtn.textContent = 'Saving...';
+    showProgress(true, 'Saving item...');
 
     const id = document.getElementById('item-id').value;
-    const data = {
-        updatedAt: serverTimestamp()
-    };
+    const data = { updatedAt: serverTimestamp() };
 
-    // Gather common fields
+    // Common fields
     if (document.getElementById('title')) data.title = document.getElementById('title').value;
     if (document.getElementById('date')) data.date = document.getElementById('date').value;
     if (document.getElementById('summary')) data.summary = document.getElementById('summary').value;
@@ -596,7 +592,7 @@ adminForm.addEventListener('submit', async (e) => {
     if (document.getElementById('bio')) data.bio = document.getElementById('bio').value;
     if (document.getElementById('category')) data.category = document.getElementById('category').value;
     if (document.getElementById('fileUrl')) data.fileUrl = document.getElementById('fileUrl').value;
-    if (document.getElementById('album')) data.album = document.getElementById('album').value; // gallery album
+    if (document.getElementById('album')) data.album = document.getElementById('album').value;
 
     if (currentTab === 'clergy') {
         data.ordainedYear = document.getElementById('ordainedYear')?.value || '';
@@ -621,23 +617,10 @@ adminForm.addEventListener('submit', async (e) => {
         data.question = document.getElementById('question')?.value || '';
         data.answer = document.getElementById('answer')?.value || '';
     }
-    
+
+    // Store image as base64 (no Storage)
     if (processedBase64) {
-        if (storage) {
-            try {
-                const slugVal = data.slug || document.getElementById('parishSlug')?.value || (data.name || currentTab).toLowerCase().replace(/[^a-z0-9]+/g, '-') || `${currentTab}-${Date.now()}`;
-                const filename = `${slugVal}-${Date.now()}.jpg`;
-                const sRef = storageRef(storage, `${currentTab}/${filename}`);
-                await uploadString(sRef, processedBase64, 'data_url');
-                const url = await getDownloadURL(sRef);
-                data.imageUrl = url;
-            } catch (err) {
-                console.warn('Firebase Storage upload failed, falling back to embedded image', err);
-                data.imageBase64 = processedBase64;
-            }
-        } else {
-            data.imageBase64 = processedBase64;
-        }
+        data.imageBase64 = processedBase64;
     }
 
     if (currentTab === 'parishes') {
@@ -656,9 +639,7 @@ adminForm.addEventListener('submit', async (e) => {
     }
 
     try {
-        if (!db) {
-            throw new Error('Not connected to the database. Check your internet connection and reload the page before saving.');
-        }
+        if (!db) throw new Error('Not connected to the database.');
         if (id) {
             await updateDoc(doc(db, currentTab, id), data);
         } else {
@@ -668,7 +649,8 @@ adminForm.addEventListener('submit', async (e) => {
         adminForm.reset();
         document.getElementById('item-id').value = '';
         processedBase64 = null;
-        if (document.getElementById('image-preview')) document.getElementById('image-preview').style.display = 'none';
+        const preview = document.getElementById('image-preview');
+        if (preview) preview.style.display = 'none';
         alert("Item saved successfully!");
     } catch (err) {
         console.error(err);
@@ -676,27 +658,22 @@ adminForm.addEventListener('submit', async (e) => {
     } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Save Item';
+        showProgress(false);
     }
 });
 
+// ---------- Helpers ----------
 function escapeHTML(str) {
     if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
 function listenToCollection() {
     if (unsubscribe) unsubscribe();
-
     if (!db) {
-        itemsList.innerHTML = '<p class="empty-state">Not connected to the database. Check your internet connection and reload the page.</p>';
+        itemsList.innerHTML = '<p class="empty-state">Not connected to the database.</p>';
         return;
     }
-
     const q = query(collection(db, currentTab), orderBy('createdAt', 'desc'));
     unsubscribe = onSnapshot(q, (snapshot) => {
         itemsList.innerHTML = '';
@@ -774,29 +751,23 @@ document.getElementById('cancel-btn').addEventListener('click', () => {
     adminForm.reset();
     document.getElementById('item-id').value = '';
     processedBase64 = null;
-    if (document.getElementById('image-preview')) document.getElementById('image-preview').style.display = 'none';
+    const preview = document.getElementById('image-preview');
+    if (preview) preview.style.display = 'none';
     editorTitle.textContent = `Add ${currentTab.charAt(0).toUpperCase() + currentTab.slice(1)}`;
 });
 
+// ---------- Export Parishes ----------
 const exportBtn = document.getElementById('export-parishes-btn');
 if (exportBtn) {
     exportBtn.addEventListener('click', async () => {
         exportBtn.disabled = true;
         exportBtn.textContent = 'Preparing export...';
         try {
-            if (!db) {
-                throw new Error('Not connected to the database. Check your internet connection and reload the page.');
-            }
-
-            const arr = [];
-            const { getDocs, collection } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+            if (!db) throw new Error('Not connected to the database.');
             const snaps = await getDocs(collection(db, 'parishes'));
+            const arr = [];
             snaps.forEach(d => arr.push({ id: d.id, ...d.data() }));
-
-            if (!arr.length) {
-                throw new Error('No parish data available to export. Add a parish in Admin first.');
-            }
-
+            if (!arr.length) throw new Error('No parish data available to export.');
             const blob = new Blob([JSON.stringify(arr, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');

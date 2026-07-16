@@ -119,4 +119,7 @@ async function loadParish() {
         <h2>History</h2>
         <p>${escapeHTML(parish.history || parish.description || 'No history available.')}</p>
     `;
+
+    // ---- NEW LINE: Remove loading skeleton once content is ready ----
+    document.querySelector('.parish-container')?.classList.add('loaded');
 }

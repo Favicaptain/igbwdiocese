@@ -5,56 +5,118 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Parish | Diocese of Igbomina West</title>
     <meta id="meta-description" name="description" content="Parish profile within the Diocese of Igbomina West.">
-
-    <!--
-        This page is shared by every parish (parish.html?id=...), so its
-        title/description/canonical are generic here and updated by
-        parish.js once the specific parish's data has loaded, using the
-        setPageMeta() helper. Search engines that execute JS (Google does)
-        will see the parish-specific version; this fallback covers anyone
-        who doesn't.
-    -->
     <link id="canonical-link" rel="canonical" href="https://example.com/parishes.html">
     <meta id="og-title" property="og:title" content="Parish | Diocese of Igbomina West">
     <meta id="og-description" property="og:description" content="Parish profile within the Diocese of Igbomina West.">
     <meta property="og:type" content="website">
     <meta id="og-url" property="og:url" content="https://example.com/parishes.html">
-
     <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .parish-container {
+            position: relative;
+            min-height: 350px;   /* ensures skeleton is visible while loading */
+        }
+        .skeleton {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 10;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            box-sizing: border-box;
+        }
+        .loaded .skeleton {
+            display: none;
+        }
+        .skeleton-box {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+        .skeleton-title {
+            height: 2.5rem;
+            width: 60%;
+            margin-bottom: 0.5rem;
+        }
+        .skeleton-image {
+            height: 250px;
+            width: 100%;
+            border-radius: 10px;
+        }
+        .skeleton-text {
+            height: 1.2rem;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        .skeleton-text.short {
+            width: 75%;
+        }
+        .skeleton-text.medium {
+            width: 90%;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Real content hidden until loaded */
+        .parish-container:not(.loaded) #parish-name,
+        .parish-container:not(.loaded) #parish-image,
+        .parish-container:not(.loaded) #parish-location,
+        .parish-container:not(.loaded) #parish-founded,
+        .parish-container:not(.loaded) #parish-priests,
+        .parish-container:not(.loaded) #parish-history {
+            opacity: 0;
+        }
+        .parish-container.loaded .skeleton {
+            display: none;
+        }
+        .parish-container.loaded #parish-name,
+        .parish-container.loaded #parish-image,
+        .parish-container.loaded #parish-location,
+        .parish-container.loaded #parish-founded,
+        .parish-container.loaded #parish-priests,
+        .parish-container.loaded #parish-history {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+    </style>
 </head>
-
 <body>
-
 <div id="header-placeholder"></div>
-
 <main class="section-padding">
+    <div class="container parish-container">
+        <!-- Skeleton overlay -->
+        <div class="skeleton">
+            <div class="skeleton-box skeleton-title"></div>
+            <div class="skeleton-box skeleton-image"></div>
+            <div class="skeleton-box skeleton-text"></div>
+            <div class="skeleton-box skeleton-text short"></div>
+            <div class="skeleton-box skeleton-text medium"></div>
+            <div class="skeleton-box skeleton-text"></div>
+        </div>
 
-<div class="container">
-
-    <h1 id="parish-name"></h1>
-
-    <img
-        id="parish-image"
-        style="width:100%;max-height:450px;object-fit:cover;border-radius:10px;display:none;"
-    >
-
-    <p id="parish-location"></p>
-
-    <p id="parish-founded"></p>
-
-    <p id="parish-priests"></p>
-
-    <div id="parish-history"></div>
-
-</div>
-
+        <!-- Real content (hidden until loaded) -->
+        <h1 id="parish-name"></h1>
+        <img id="parish-image" style="width:100%;max-height:450px;object-fit:cover;border-radius:10px;display:none;">
+        <p id="parish-location"></p>
+        <p id="parish-founded"></p>
+        <p id="parish-priests"></p>
+        <div id="parish-history"></div>
+    </div>
 </main>
-
 <div id="footer-placeholder"></div>
 
-<script src="assets/js/partials.js"></script>
+<!-- Load hardcoded parish data FIRST -->
 <script src="assets/js/parishData.js"></script>
+<script src="assets/js/partials.js"></script>
 <script type="module" src="assets/js/parish.js"></script>
-
 </body>
 </html>
